@@ -1,0 +1,3854 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn Thi Trắc Nghiệm Thanh Toán Quốc Tế (420 câu)</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-hover: #1e40af;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --success: #059669;
+      --success-bg: #ecfdf5;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    header { background: var(--card); padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    header h1 { font-size: 1.25rem; color: var(--primary); }
+
+    /* Màn hình bắt đầu */
+    #start-screen { background: var(--card); padding: 40px 24px; border-radius: 12px; text-align: center; box-shadow: 0 4px 6px rgba(0,0,0,0.05); max-width: 600px; margin: 40px auto; }
+    #start-screen h2 { margin-bottom: 12px; }
+    #start-screen p { color: var(--muted); margin-bottom: 24px; }
+    .mode-group { display: flex; flex-direction: column; gap: 12px; text-align: left; max-width: 360px; margin: 0 auto 24px; }
+    .mode-item { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+    .mode-item:hover { background: #f9fafb; }
+
+    .btn { background: var(--primary); color: #fff; border: none; padding: 12px 24px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { background: #f3f4f6; }
+    .btn-success { background: var(--success); }
+    .btn-danger { background: var(--danger); }
+
+    /* Giao diện làm bài */
+    #quiz-screen { display: none; grid-template-columns: 1fr 280px; gap: 20px; }
+    @media (max-width: 820px) { #quiz-screen { grid-template-columns: 1fr; } }
+
+    .question-card { background: var(--card); padding: 24px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .q-header { display: flex; justify-content: space-between; margin-bottom: 16px; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .q-text { font-size: 1.1rem; font-weight: 600; margin-bottom: 20px; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option-btn { text-align: left; padding: 14px 16px; border: 1px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; font-size: 1rem; transition: 0.15s; display: flex; gap: 10px; }
+    .option-btn:hover:not(:disabled) { border-color: var(--primary); background: #eff6ff; }
+    .option-btn.selected { border-color: var(--primary); background: #eff6ff; font-weight: 600; }
+    .option-btn.correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 600; }
+    .option-btn.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+
+    .q-nav { display: flex; justify-content: space-between; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+
+    /* Sidebar danh sách câu */
+    .sidebar { background: var(--card); padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); height: fit-content; }
+    .sidebar h3 { font-size: 1rem; margin-bottom: 12px; display: flex; justify-content: space-between; }
+    .q-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-height: 400px; overflow-y: auto; padding-right: 4px; }
+    .q-dot { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 0.85rem; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; background: #fff; }
+    .q-dot.active { border: 2px solid var(--primary); font-weight: bold; }
+    .q-dot.answered { background: #dbeafe; border-color: var(--primary); }
+    .q-dot.correct { background: var(--success); color: #fff; border-color: var(--success); }
+    .q-dot.wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+    /* Màn hình kết quả */
+    #result-screen { display: none; background: var(--card); padding: 40px 24px; border-radius: 12px; text-align: center; max-width: 600px; margin: 40px auto; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+    .score-big { font-size: 3rem; font-weight: 800; color: var(--primary); margin: 16px 0; }
+    .stats-row { display: flex; justify-content: center; gap: 24px; margin-bottom: 24px; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>📘 Ôn Thi Thanh Toán Quốc Tế</h1>
+    <div id="header-info" style="font-size: 0.9rem; color: var(--muted);">Tổng số câu trong kho: <b id="total-count">0</b></div>
+  </header>
+
+  <!-- Màn hình bắt đầu -->
+  <div id="start-screen">
+    <h2>Chọn chế độ làm bài</h2>
+    <p>Nội dung và đáp án trích xuất nguyên bản từ đề thi TTQT (THCF101)</p>
+    <div class="mode-group">
+      <label class="mode-item">
+        <input type="radio" name="orderMode" value="sequential" checked>
+        <div><b>Giữ nguyên thứ tự đề</b><br><small style="color:var(--muted)">Làm lần lượt từ câu 1 đến câu cuối</small></div>
+      </label>
+      <label class="mode-item">
+        <input type="radio" name="orderMode" value="shuffle">
+        <div><b>Xáo trộn đề & đáp án</b><br><small style="color:var(--muted)">Đảo ngẫu nhiên vị trí câu hỏi</small></div>
+      </label>
+      <label class="mode-item">
+        <input type="checkbox" id="instantCheck" checked>
+        <div><b>Hiện đúng/sai ngay khi chọn</b><br><small style="color:var(--muted)">Bỏ chọn nếu muốn làm hết rồi mới chấm</small></div>
+      </label>
+    </div>
+    <button class="btn" onclick="startQuiz()">Bắt đầu làm bài</button>
+  </div>
+
+  <!-- Màn hình làm bài -->
+  <div id="quiz-screen">
+    <div class="question-card">
+      <div class="q-header">
+        <span id="q-index">Câu 1 / 15</span>
+        <span id="q-original-id">Câu gốc #1</span>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options-container"></div>
+      <div class="q-nav">
+        <button class="btn btn-outline" onclick="prevQuestion()" id="btn-prev">← Câu trước</button>
+        <button class="btn" onclick="nextQuestion()" id="btn-next">Câu tiếp →</button>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <h3><span>Danh sách câu</span> <span id="progress-text">0/0</span></h3>
+      <div class="q-grid" id="q-grid"></div>
+      <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;">
+        <button class="btn btn-success" onclick="finishQuiz()">Nộp bài & Xem điểm</button>
+        <button class="btn btn-outline" onclick="backToMenu()">Đổi chế độ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Màn hình kết quả -->
+  <div id="result-screen">
+    <h2>Kết quả bài làm</h2>
+    <div class="score-big" id="final-score">0/0</div>
+    <div class="stats-row">
+      <div style="color:var(--success)">✅ Đúng: <b id="stat-correct">0</b></div>
+      <div style="color:var(--danger)">❌ Sai: <b id="stat-wrong">0</b></div>
+      <div style="color:var(--muted)">⚪ Chưa làm: <b id="stat-skip">0</b></div>
+    </div>
+    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+      <button class="btn btn-danger" id="btn-retry-wrong" onclick="retryWrong()">Làm lại các câu sai</button>
+      <button class="btn" onclick="backToMenu()">Về trang chủ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// DỮ LIỆU CÂU HỎI (Lấy nguyên bản từ file PDF TTQT)
+// Cấu trúc: { id: số câu gốc, q: "Nội dung câu hỏi", opts: ["a...", "b...", ...], a: chỉ số đáp án đúng (0 là a, 1 là b...) }
+const allQuestions = [
+  {
+    id: 1,
+    q: "Việt Nam đang theo cơ chế tỷ giá nào?",
+    opts: [
+      "a. Cơ chế tỷ giá cố định",
+      "b. Cơ chế tỷ giá thả nổi",
+      "c. Cơ chế tỷ giá thả nổi có sự điều tiết của nhà nước"
+    ],
+    a: 2
+  },
+  {
+    id: 2,
+    q: "Tỷ giá GBP/EUR = 0,889/0,910, tính Bid/Ask Spread (%):",
+    opts: ["a. 2,31%", "b. 2%", "c. 2,36%"],
+    a: 2
+  },
+  {
+    id: 3,
+    q: "Đặc điểm nào của nghiệp vụ mua bán ngoại hối giao ngay (Spot) sau đây là ĐÚNG:",
+    opts: [
+      "a. Là nghiệp vụ mà việc ký kết hợp đồng không xảy ra đồng thời với việc thực hiện hợp đồng",
+      "b. Là nghiệp vụ mà việc ký kết hợp đồng xảy ra đồng thời với việc thực hiện hợp đồng",
+      "c. Là nghiệp vụ mà việc ký kết hợp đồng xảy ra đồng thời với việc thực hiện hợp đồng hoặc sau đó 2 ngày"
+    ],
+    a: 2
+  },
+  {
+    id: 4,
+    q: "Nghiệp vụ hợp đồng kỳ hạn (Forward) có đặc điểm như thế nào?",
+    opts: [
+      "a. Là việc ký kết hợp đồng xảy ra tại thời điểm hiện tại nhưng việc giao nhận ngoại hối sẽ xảy ra sau một thời gian nhất định theo tỷ giá thỏa thuận lúc ký kết hợp đồng",
+      "b. Giúp tránh rủi ro trong kinh doanh ngoại hối",
+      "c. Cả a và b"
+    ],
+    a: 2
+  },
+  {
+    id: 5,
+    q: "Đặc điểm nào sau đây của nghiệp vụ hợp đồng tương lai (Future) là KHÔNG ĐÚNG:",
+    opts: [
+      "a. Yêu cầu 2 bên phải ký quỹ tại Trung tâm thanh toán bù trừ",
+      "b. Hai bên buộc phải thực hiện hợp đồng khi đáo hạn",
+      "c. Có độ chuẩn hóa cao"
+    ],
+    a: 1
+  },
+  {
+    id: 6,
+    q: "Đối với nghiệp vụ hợp đồng kỳ hạn (Forward), 2 bên:",
+    opts: [
+      "a. Phải thực hiện hợp đồng khi hợp đồng đáo hạn theo giá đã thỏa thuận khi ký kết",
+      "b. Có thể thực hiện hợp đồng hoặc không thực hiện hợp đồng",
+      "c. Phải trả đặt cọc một khoản tiền khi ký kết hợp đồng"
+    ],
+    a: 0
+  },
+  {
+    id: 7,
+    q: "Đặc điểm của nghiệp vụ hợp đồng quyền chọn (Option) là:",
+    opts: [
+      "a. Hai bên phải có nghĩa vụ thực hiện hợp đồng đã ký kết khi hợp đồng đáo hạn",
+      "b. Có thể mua hoặc bán các hợp đồng quyền chọn mua hoặc quyền chọn bán",
+      "c. Người mua hợp đồng quyền chọn phải trả một khoản phí nhất định cho người bán để dành quyền chọn mua hoặc bán một lượng ngoại tệ nhất định trước hoặc khi đáo hạn hợp đồng",
+      "d. Cả b và c"
+    ],
+    a: 3
+  },
+  {
+    id: 8,
+    q: "Đặc điểm của nghiệp vụ hoán đổi tiền tệ (Currency Swap):",
+    opts: [
+      "a. Kết hợp 2 giao dịch cho cùng một đồng tiền, ngày giao dịch mua và bán khác nhau",
+      "b. Ngày giao dịch mua và bán được thực hiện trong cùng một ngày"
+    ],
+    a: 1
+  },
+  {
+    id: 10,
+    q: "Nghiệp vụ ác bít (Arbitrage) chỉ có thể thực hiện khi:",
+    opts: [
+      "a. Có sự chênh lệch tỷ giá ở 2 thị trường",
+      "b. Có sự chênh lệch tỷ giá ở 3 thị trường",
+      "c. Cả a và b"
+    ],
+    a: 2
+  },
+  {
+    id: 11,
+    q: "VCB niêm yết R(USD/VND): 17.460/17.483, R(THB/VND): 485,58/516,00. Tỷ giá USD/THB mà VCB áp dụng để tính ra tỷ giá THB/VND là:",
+    opts: [
+      "a. 33,837/36,004",
+      "b. 33,881/35,957",
+      "c. 0,0278/0,0295",
+      "d. 0,0277/0,0295"
+    ],
+    a: 0
+  },
+  {
+    id: 12,
+    q: "Nhà đầu tư mua 1 hợp đồng quyền chọn mua USD trong vòng 3 tháng với tỷ giá thực hiện trong hợp đồng USD/VND là 17.200, phí quyền chọn là 100 VND/1 USD. Tại thời điểm đáo hạn, tỷ giá giao ngay tại ngày thực hiện hợp đồng USD/VND = 17.350. Đánh giá lợi nhuận của nhà đầu tư:",
+    opts: [
+      "Nhà đầu tư lãi 50 VND/1 USD",
+      "Nhà đầu tư lỗ 50 VND/1 USD",
+      "Nhà đầu tư lãi 150 VND/1 USD",
+      "Không thể xác định lãi lỗ của nhà đầu tư"
+    ],
+    a: 0
+  },
+  {
+    id: 13,
+    q: "Công ty A ký hợp đồng quyền chọn mua 1000 USD kỳ hạn 3 tháng, tỷ giá thực hiện Rf (USD/VND) = 17.450. Chi phí quyền chọn là 150VND/1USD. Công ty sẽ thực hiện quyền chọn với tỷ giá thị trường nào:",
+    opts: ["a. 17.600", "b. 17.550", "c. 17.750"],
+    a: 2
+  },
+  {
+    id: 14,
+    q: "Tỷ giá giao ngay Rs(USD/VND) = 17.000/17.020, Rs(EUR/USD) = 1,2400/1,2550. Tính tỷ giá chéo Rs(EUR/VND):",
+    opts: ["a. 21.000/22.000", "b. 21.080/21.360", "c. 20.050/20.080"],
+    a: 1
+  },
+  {
+    id: 15,
+    q: "Tỷ giá giao ngay Rs(USD/VND) = 17.540. Lãi suất IVND = 8,86%, IUSD = 4,24%. Tính tỷ giá có kỳ hạn 3 tháng Rf(USD/VND):",
+    opts: ["a. 17.342", "b. 17.740", "c. 16.795", "d. 18.317"],
+    a: 1
+  },
+{
+    id: 18,
+    q: "Hiện nay, những đồng tiền nào được coi là tiền tệ quốc tế:",
+    opts: ["a. USD & EUR", "b. USD & SDR", "c. SDR & EUR"],
+    a: 0
+  },
+  {
+    id: 19,
+    q: "Học thuyết ngang giá sức mua phản ánh:",
+    opts: [
+      "Mối quan hệ giữa tỷ giá và mức giá cả giữa các nước",
+      "Mối quan hệ giữa sự thay đổi giá cả và sự thay đổi tỷ giá hối đoái",
+      "Mối quan hệ giữa lãi suất và tỷ giá"
+    ],
+    a: 1
+  },
+  {
+    id: 20,
+    q: "Khi đồng tiền của 1 quốc gia lên giá:",
+    opts: [
+      "Hàng hóa của quốc gia đó ở nước ngoài rẻ đi và hàng hóa nước ngoài tại quốc gia đó đắt lên",
+      "Hàng hóa của quốc gia đó ở nước ngoài trở nên đắt hơn và hàng hóa nước ngoài tại quốc gia đó rẻ đi",
+      "NHTW điều tiết bằng cách tăng lãi suất nội tệ và giảm lãi suất ngoại tệ tại quốc gia đó"
+    ],
+    a: 1
+  },
+  {
+    id: 21,
+    q: "Nhân tố làm đồng nội tệ mất giá trong dài hạn:",
+    opts: [
+      "a. Năng suất trong nước tăng so với nước ngoài",
+      "b. Giá cả hàng hóa trong nước tăng so với nước ngoài",
+      "c. Nhu cầu xuất khẩu hàng hóa tăng",
+      "d. Không có đáp án nào đúng"
+    ],
+    a: 1
+  },
+  {
+    id: 22,
+    q: "Một đồng tiền bị định giá cao giá trị (overvalued) khi:",
+    opts: [
+      "a. Giá trị đồng tiền đó trên thị trường cao hơn giá trị dự đoán trong lý thuyết hay các mô hình kinh tế",
+      "b. Giá trị đồng tiền đó trên thị trường thấp hơn giá trị dự đoán trong lý thuyết hay các mô hình kinh tế"
+    ],
+    a: 0
+  },
+  {
+    id: 23,
+    q: "Phần lớn các hợp đồng ngoại hối kỳ hạn được giao dịch thông qua:",
+    opts: [
+      "a. Sở giao dịch",
+      "b. Các ngân hàng thương mại",
+      "c. Bàn trao đổi ngoại tệ",
+      "d. Quỹ tiền tệ quốc tế"
+    ],
+    a: 1
+  },
+  {
+    id: 24,
+    q: "Các hợp đồng ngoại hối tương lai được giao dịch thông qua:",
+    opts: [
+      "a. Các ngân hàng thương mại",
+      "b. Sở giao dịch",
+      "c. Bàn trao đổi ngoại tệ",
+      "d. Quỹ tiền tệ quốc tế"
+    ],
+    a: 1
+  },
+  {
+    id: 25,
+    q: "Ngân hàng báo tỷ giá EUR/USD = 1,7 và GBP/USD = 1,6. Tỉ giá chéo GBP/EUR là:",
+    opts: ["a. 0,9412", "b. 0,4426", "c. 1,0625", "d. 0,8975"],
+    a: 0
+  },
+  {
+    id: 26,
+    q: "Khi mua 1 quyền chọn mua, lỗ tối đa là phí quyền chọn (premium).",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 0
+  },
+  {
+    id: 27,
+    q: "Khi bán 1 quyền chọn mua, lỗ tối đa là phí quyền chọn (premium).",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 1
+  },
+  {
+    id: 28,
+    q: "Tỷ giá GBP/USD được yết với chênh lệch tỷ giá mua vào bán ra (Spread) là 2,058%. Biết tỷ giá mua vào là 1,458. Tỷ giá bán ra là:",
+    opts: ["a. 1,478", "b. 1,488", "c. 1,498"],
+    a: 1
+  },
+  {
+    id: 29,
+    q: "Phương pháp yết giá ngoại tệ trực tiếp:",
+    opts: [
+      "a. Yết ngoại tệ trên 1 đơn vị nội tệ",
+      "b. Sử dụng chủ yếu ở Anh, Mỹ và Canada",
+      "c. Yết nội tệ trên 1 đơn vị ngoại tệ",
+      "d. Sử dụng trên thị trường liên ngân hàng"
+    ],
+    a: 2
+  },
+  {
+    id: 30,
+    q: "Yếu tố nào sau đây làm tăng cầu đô la Mỹ trên thị trường ngoại hối:",
+    opts: [
+      "a. Người tiêu dùng Mỹ mua ô tô Đức",
+      "b. Nhà đầu tư Mỹ mua một công ty Trung Quốc",
+      "c. Người du lịch Mỹ chi tiêu ở Trung Quốc",
+      "d. Bán máy tính Mỹ cho khách hàng Đức"
+    ],
+    a: 3
+  },
+  {
+    id: 31,
+    q: "Yếu tố nào sau đây làm tăng cung đô la Mỹ trên thị trường ngoại hối:",
+    opts: [
+      "a. Người tiêu dùng Mỹ mua ô tô Nhật",
+      "b. Nhà sản xuất xe máy Mỹ bán xe máy cho người Việt Nam",
+      "c. Quỹ hưu trí Nhật mua cổ phiếu GE",
+      "d. Bán một công ty Mỹ cho khách hàng Hà Lan"
+    ],
+    a: 0
+  },
+  {
+    id: 32,
+    q: "Giả sử tỷ giá giao ngay Rs(USD/VND) = 16.800, lãi suất huy động VND = 18%/năm, lãi suất huy động USD = 6%/năm. Tỷ giá kỳ hạn 3 tháng là:",
+    opts: ["a. 16.967", "b. 17.459", "c. 17.297", "d. 18.702"],
+    a: 2
+  },
+  {
+    id: 34,
+    q: "Bảng tỷ giá/hoa hồng: NHTM (17.000 | 2,5%), Sân bay Nội Bài (16.900 | 2%), Khách sạn (16.800 | 1,5%). Một người nước ngoài có nhu cầu quy đổi USD sang VND để chi tiêu khi du lịch ở Việt Nam sẽ chọn cách nào?",
+    opts: ["Ngân hàng thương mại", "Khách sạn", "Sân bay Nội Bài", "Không có sự khác biệt"],
+    a: 0
+  },
+  {
+    id: 38,
+    q: "Trên thị trường giao dịch tương lai (future), trung tâm thanh toán bù trừ sẽ KHÔNG thực hiện việc nào sau đây:",
+    opts: [
+      "Quyết định sẽ giao dịch những hợp đồng nào",
+      "Quy định mức ký quỹ ban đầu và ký quỹ duy trì",
+      "Đóng vai trò là một bên trong tất cả hợp đồng"
+    ],
+    a: 0
+  },
+  {
+    id: 39,
+    q: "Hợp đồng tương lai (future) sẽ KHÔNG khác so với các hợp đồng kỳ hạn (forward) ở điểm nào sau đây:",
+    opts: [
+      "Tiêu chuẩn hoá",
+      "Ít chịu rủi ro mất khả năng thanh toán hơn",
+      "Giao dịch tập trung",
+      "Qui mô hợp đồng lớn hơn"
+    ],
+    a: 3
+  },
+  {
+    id: 40,
+    q: "Khi VND xuống giá trên thị trường ngoại hối, kết quả là:",
+    opts: [
+      "a. Giá hàng nhập khẩu tính bằng đồng VND giảm xuống",
+      "b. Lạm phát giảm",
+      "c. Giá hàng xuất khẩu tính bằng ngoại tệ giảm xuống",
+      "d. Không có đáp án đúng"
+    ],
+    a: 2
+  },
+  {
+    id: 41,
+    q: "Để VND lên giá so với USD, Chính phủ Việt Nam có thể tiến hành tất cả các biện pháp sau, TRỪ:",
+    opts: [
+      "a. Tăng thuế đối với hàng nhập khẩu của Mỹ",
+      "b. Tăng dự trữ ngoại hối",
+      "c. Bán USD và mua VND",
+      "d. Cắt giảm chi tiêu"
+    ],
+    a: 1
+  },
+  {
+    id: 42,
+    q: "Dự trữ ngoại hối của nước CHXHCN Việt Nam do ai quản lý:",
+    opts: [
+      "a. Bộ tài chính và Ngân hàng Nhà nước",
+      "b. Chính phủ và Ngân hàng Nhà nước",
+      "c. Quốc hội và Chính phủ",
+      "d. Ngân hàng Nhà nước"
+    ],
+    a: 3
+  },
+  {
+    id: 43,
+    q: "Công ty Việt Nam thu được 1.000.000 USD từ xuất khẩu, đồng thời cần thanh toán tiền hàng nhập khẩu là 100.000 EUR. Tỷ giá Vietcombank công bố: USD/VND = 17.400/17.500; EUR/VND = 23.100/23.500. Vậy, tỷ giá EUR/USD công ty này sẽ áp dụng là:",
+    opts: ["a. 1,3605", "b. 1,3506", "c. 1,4526", "d. Không có đáp án nào đúng"],
+    a: 1
+  },
+  {
+    id: 46,
+    q: "Trong chế độ tỷ giá cố định, tỷ giá giao ngay (Spot rate) được xác định hàng ngày dựa theo:",
+    opts: [
+      "Cung cầu ngoại hối trên thị trường",
+      "Ngang giá sức mua giữa 2 loại tiền tệ",
+      "Ngân hàng Trung ương công bố",
+      "Tỷ giá kì hạn (Forward rate)"
+    ],
+    a: 2
+  },
+  {
+    id: 47,
+    q: "Đánh giá lợi nhuận của nhà đầu tư mua 1 hợp đồng bán USD kì hạn trong vòng 3 tháng, tỷ giá kì hạn trong hợp đồng USD/VND = 17.200; tỷ giá giao ngay tại ngày thực hiện hợp đồng USD/VND = 17.350. Như vậy:",
+    opts: [
+      "Nhà đầu tư không có lợi nhuận",
+      "Nhà đầu tư lãi 150 VND/1 USD",
+      "Nhà đầu tư lỗ 150 VND/1 USD",
+      "Không thể xác định lãi lỗ của nhà đầu tư"
+    ],
+    a: 2
+  },
+  {
+    id: 48,
+    q: "Chênh lệch lạm phát giữa Việt Nam và Hoa Kì ảnh hưởng tới tỷ giá hối đoái USD/VND thế nào:",
+    opts: [
+      "a. Không có ảnh hưởng trực tiếp",
+      "b. Tỷ giá tăng lên nếu tỷ lệ lạm phát của Hoa Kì lớn hơn tỷ lệ lạm phát của Việt Nam",
+      "c. Tỷ giá tăng lên nếu tỷ lệ lạm phát của Việt Nam lớn hơn tỷ lệ lạm phát của Hoa Kì",
+      "d. Tỷ giá giảm xuống nếu tỷ lệ lạm phát của Việt Nam lớn hơn tỷ lệ lạm phát của Hoa Kì"
+    ],
+    a: 2
+  },
+  {
+    id: 49,
+    q: "Nếu lãi suất ngắn hạn tại Việt Nam được dự đoán sẽ tăng lên trong thời gian tới trong khi lãi suất ngắn hạn tại Mỹ có xu hướng ổn định, có thể dự báo như thế nào về tỷ giá USD/VND trong ngắn hạn:",
+    opts: [
+      "Tỷ giá USD/VND sẽ tăng lên",
+      "Tỷ giá USD/VND sẽ giảm xuống",
+      "Biến động của lãi suất không tác động tới biến động của tỷ giá",
+      "Không có ảnh hưởng gì cụ thể"
+    ],
+    a: 1
+  },
+  {
+    id: 50,
+    q: "Trên thị trường ngoại hối, nghiệp vụ nào được coi là nghiệp vụ Cơ sở?",
+    opts: [
+      "a. Nghiệp vụ giao ngay",
+      "b. Nghiệp vụ kì hạn",
+      "c. Nghiệp vụ tương lai",
+      "d. Nghiệp vụ quyền chọn"
+    ],
+    a: 0
+  },
+{
+    id: 51,
+    q: "Ngân hàng A niêm yết tỷ giá giữa USD và EUR là R(EUR/USD) = 1,25. Ngân hàng B niêm yết tỷ giá R(EUR/USD) = 1,27. Để kinh doanh chênh lệch tỷ giá bạn sẽ ......... tại ngân hàng A, ....... tại ngân hàng B, và tạo ra một khoản lợi nhuận là:",
+    opts: [
+      "Bán EUR; Mua EUR; 0,02 USD",
+      "Mua EUR; Bán EUR; 0,02 USD",
+      "Mua USD; Bán USD; 0,02 EUR",
+      "Bán USD; Mua USD; 0,02 EUR"
+    ],
+    a: 1
+  },
+  {
+    id: 53,
+    q: "Đối với người dân Mỹ, .......... là niêm yết giá trực tiếp, trong khi ....... là niêm yết giá gián tiếp:",
+    opts: [
+      "a. GBP/USD = 1,50 và JPY/USD = 120",
+      "b. USD/GBP = 0,66 và USD/JPY = 120",
+      "c. GBP/USD = 1,50 và USD/CAD = 1,33",
+      "d. USD/GBP = 0,66 và CAD/USD = 0,75"
+    ],
+    a: 2
+  },
+  {
+    id: 54,
+    q: "6 tháng trước, 1 JPY bằng 0.0035 USD. Ngày hôm nay, 1 JPY bằng 0.0045 USD. Vậy, JPY đã biến động như thế nào so với USD:",
+    opts: [
+      "Tăng khoảng 29%",
+      "Tăng khoảng 25%",
+      "Giảm khoảng 29%",
+      "Giảm khoảng 25%"
+    ],
+    a: 0
+  },
+  {
+    id: 55,
+    q: "Phương pháp yết giá hiện đang được sử dụng tại Việt Nam là:",
+    opts: [
+      "a. Yết giá trực tiếp",
+      "b. Yết giá gián tiếp",
+      "c. Phương pháp a và b"
+    ],
+    a: 0
+  },
+  {
+    id: 56,
+    q: "Nghiệp vụ nào sau đây KHÔNG phải là nghiệp vụ giao dịch trên TTNH:",
+    opts: [
+      "a. Nghiệp vụ giao ngay",
+      "b. Nghiệp vụ kì hạn",
+      "c. Nghiệp vụ quyền chọn",
+      "d. Nghiệp vụ tiền gửi"
+    ],
+    a: 3
+  },
+  {
+    id: 57,
+    q: "Trong cách niêm yết tỷ giá trực tiếp, tỷ giá đứng trước là:",
+    opts: [
+      "a. Tỷ giá ngân hàng thương mại mua vào",
+      "b. Tỷ giá ngân hàng thương mại bán ra",
+      "c. Cả 2 phương án trên đều đúng"
+    ],
+    a: 0
+  },
+  {
+    id: 58,
+    q: "Tỷ giá giao ngay giữa USD và CHF vào ngày 1/1/2008 là 1 CHF = 0,64 USD, vào ngày 31/12/2008 là 1 CHF = 0,68 USD. Vậy, tỷ giá giao ngay đã thay đổi như thế nào nếu dùng phương pháp yết giá gián tiếp đối với một doanh nghiệp Hoa Kỳ?",
+    opts: [
+      "a. Tăng 5,88%",
+      "b. Giảm 5,88%",
+      "c. Tăng 6,25%",
+      "d. Giảm 6,25%"
+    ],
+    a: 1
+  },
+  {
+    id: 59,
+    q: "Chính sách chiết khấu cao có tác dụng làm cho:",
+    opts: [
+      "a. Tỷ giá hối đoái giảm xuống",
+      "b. Tỷ giá hối đoái tăng lên",
+      "c. Khuyến khích đầu tư ra nước ngoài"
+    ],
+    a: 0
+  },
+  {
+    id: 60,
+    q: "Nâng giá tiền tệ có tác dụng:",
+    opts: [
+      "Đẩy mạnh xuất khẩu hàng hoá ra nước ngoài",
+      "Thúc đẩy xuất khẩu vốn ra nước ngoài",
+      "Tăng lượng khách du lịch vào trong nước",
+      "Cả a và b"
+    ],
+    a: 1
+  },
+  {
+    id: 61,
+    q: "Tại London, Ngân hàng công bố tỷ giá GBP/JPY tăng từ 140,50 lên 150,60 là:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 1
+  },
+  {
+    id: 62,
+    q: "Cơ sở hình thành tỷ giá hối đoái của VNĐ và ngoại tệ hiện nay là:",
+    opts: [
+      "a. Ngang giá vàng",
+      "b. Ngang giá sức mua",
+      "c. So sánh sức mua đối nội của VND và sức mua đối ngoại của ngoại tệ",
+      "d. Do Nhà nước Việt Nam quy định"
+    ],
+    a: 2
+  },
+  {
+    id: 63,
+    q: "Đồng tiền nào là đồng tiền yết giá trực tiếp trên thị trường tiền tệ quốc tế:",
+    opts: [
+      "a. JPY, GBP, USD, EUR",
+      "b. CHF, GBP, VND, SDR",
+      "c. EUR, USD, GBP, SDR",
+      "d. Không có đáp án nào đúng"
+    ],
+    a: 2
+  },
+  {
+    id: 64,
+    q: "Những nhân tố nào ảnh hưởng đến sự biến động của tỷ giá hối đoái:",
+    opts: [
+      "a. Mức chênh lệch lạm phát, cung và cầu ngoại hối, hàm lượng vàng của tiền tệ tăng lên hay giảm đi",
+      "b. Cung và cầu ngoại hối, mức chênh lệch lãi suất của hai đồng tiền, thu nhập thực tế tính theo đầu người tăng lên, hàm lượng vàng của tiền tệ tăng lên hay giảm đi",
+      "c. Mức chênh lệch lạm phát, cung và cầu ngoại hối, mức chênh lệch lãi suất của hai đồng tiền, thu nhập thực tế tính theo đầu người tăng lên",
+      "d. Mức chênh lệch lạm phát và mức chênh lệch lãi suất của hai đồng tiền"
+    ],
+    a: 2
+  },
+  {
+    id: 65,
+    q: "Theo pháp lệnh quản lý ngoại hối của Việt Nam (2005), những loại nào được gọi là ngoại hối ở nước ta:",
+    opts: [
+      "Séc ghi bằng VNĐ do Công ty A Việt Nam ký phát để trả nợ cho Công ty B Việt Nam, Công trái quốc gia ghi bằng VNĐ",
+      "L/C ghi bằng ngoại tệ, vàng bạc là đồ trang sức",
+      "Công trái quốc gia ghi bằng VNĐ, cổ phiếu của Công ty Cổ phần Việt Nam phát hành bằng VNĐ",
+      "L/C ghi bằng ngoại tệ, séc do Ngân hàng Việt Nam phát hành bằng ngoại tệ, hối phiếu ghi bằng USD"
+    ],
+    a: 3
+  },
+  {
+    id: 66,
+    q: "Phá giá tiền tệ có tác dụng đến:",
+    opts: [
+      "Đẩy mạnh xuất khẩu hàng hoá",
+      "Giảm đầu tư vào trong nước phá giá",
+      "Khuyến khích du lịch ra nước ngoài",
+      "Có lợi cho nhà nhập khẩu hàng hoá ở nước phá giá"
+    ],
+    a: 0
+  },
+  {
+    id: 67,
+    q: "Tỷ giá séc là:",
+    opts: [
+      "a. Bằng tỷ giá điện hối (TT/R)",
+      "b. Cao hơn tỷ giá điện hối",
+      "c. Thấp hơn tỷ giá điện hối"
+    ],
+    a: 2
+  },
+  {
+    id: 68,
+    q: "Qua các mặt biểu hiện nào thì biết được sức mua của tiền tệ biến động:",
+    opts: [
+      "a. Lãi suất cho vay tăng lên hay giảm xuống",
+      "b. Chỉ số giá cả, giá vàng và tỷ giá hối đoái",
+      "c. Giá cả chứng khoán trên thị trường tăng hay giảm",
+      "d. Cả a và c"
+    ],
+    a: 1
+  },
+  {
+    id: 69,
+    q: "Cơ chế tỷ giá hối đoái ở Việt Nam hiện nay là:",
+    opts: ["a. Tỷ giá cố định", "b. Tỷ giá thả nổi", "c. Cả a và b"],
+    a: 2
+  },
+  {
+    id: 70,
+    q: "Chính sách chiết khấu do ngân hàng nào tiến hành:",
+    opts: [
+      "a. Ngân hàng Trung ương",
+      "b. Ngân hàng thương mại",
+      "c. Công ty tài chính",
+      "d. Cả a, b và c"
+    ],
+    a: 0
+  },
+  {
+    id: 71,
+    q: "Bid(c)EUR/VND = Ask(b)USD/EUR : Bid(b)USD/VND là:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 1
+  },
+  {
+    id: 72,
+    q: "ASK(c)USD/EUR = BID(b)USD/GBP x BID(b)GBP/EUR là:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 1
+  },
+  {
+    id: 73,
+    q: "Viện trợ ODA của Nhật Bản nằm trong hạng mục nào của cán cân thanh toán:",
+    opts: [
+      "a. Cán cân thương mại",
+      "b. Đầu tư trực tiếp",
+      "c. Chuyển giao một chiều",
+      "d. Đầu tư gián tiếp"
+    ],
+    a: 2
+  },
+  {
+    id: 74,
+    q: "Sắp xếp các giao dịch sau đây theo thứ tự các hạng mục trong tài khoản vãng lai: Cán cân thương mại (I), Cán cân dịch vụ (II), Cán cân thu nhập (III) hay Chuyển giao một chiều (IV)",
+    opts: ["I, II, III, IV", "II, III, IV, I", "II, IV, III, I", "I, IV, II, III"],
+    a: 0
+  },
+  {
+    id: 75,
+    q: "Để đối phó với thâm hụt cán cân thanh toán, chính phủ một quốc gia KHÔNG áp dụng biện pháp nào sau đây:",
+    opts: [
+      "Tăng thuế nhập khẩu",
+      "Nâng giá tiền tệ",
+      "Hạn chế chi tiêu cho tiêu dùng"
+    ],
+    a: 1
+  },
+  {
+    id: 76,
+    q: "Giao dịch nào dưới đây sẽ được ghi Có vào tài khoản vãng lai trong cán cân thanh toán của Việt Nam:",
+    opts: [
+      "Công ty FPT nhập khẩu iPhone từ Mỹ",
+      "Sinh viên Việt Nam đi học ở Anh theo học bổng 322 của Chính phủ Việt Nam",
+      "Cathay Pacific Airlines mua nhiên liệu ở sân bay Nội Bài để quay về HongKong",
+      "Chính phủ Mỹ thuê một công ty Hàn Quốc tìm kiếm binh lính Mỹ bị mất tích trong chiến tranh ở Việt Nam"
+    ],
+    a: 2
+  },
+  {
+    id: 77,
+    q: "Giao dịch nào sau đây không thuộc cán cân thu nhập:",
+    opts: [
+      "a. Cổ tức trả cho nhà đầu tư Malaysia",
+      "b. Chi phí tư vấn mà các doanh nghiệp xuất khẩu hải sản Việt Nam trả cho một luật sư người Mỹ",
+      "c. Một nhà đầu tư Singapore mua trái phiếu chính phủ Việt Nam",
+      "d. Không có đáp án nào đúng"
+    ],
+    a: 2
+  },
+  {
+    id: 78,
+    q: "Một công ty của Hoa Kì trả 10.000 USD cổ tức cho nhà đầu tư của Việt Nam bằng cách ghi nợ tài khoản của Ngân hàng tại Hoa Kì, sau đó ghi có vào tài khoản của nhà đầu tư Việt Nam mở tại Hoa Kì. Khi đó, đối với bên Việt Nam, tài khoản nào trong cán cân thanh toán quốc tế sẽ bị ghi nợ?",
+    opts: [
+      "Tài khoản vãng lai",
+      "Tài khoản vốn của Việt Nam",
+      "Tài khoản nhận tiền cổ tức"
+    ],
+    a: 1
+  },
+  {
+    id: 79,
+    q: "Hạng mục nào thuộc cán cân vãng lai:",
+    opts: [
+      "Kinh doanh ngoại hối",
+      "Vốn đầu tư dài hạn",
+      "Vốn ODA",
+      "Các khoản tiền lãi đầu tư vào các giấy tờ có giá ngắn hạn"
+    ],
+    a: 3
+  },
+  {
+    id: 80,
+    q: "Hoạt động kinh doanh ngoại hối được phản ánh ở hạng mục:",
+    opts: [
+      "a. Thu nhập về đầu tư",
+      "b. Đầu tư ngắn hạn",
+      "c. Đầu tư trực tiếp",
+      "d. Tất cả các phương án trên"
+    ],
+    a: 1
+  },
+  {
+    id: 81,
+    q: "Các cán cân bộ phận được phản ánh ở cán cân cơ bản, bao gồm:",
+    opts: [
+      "Cán cân vãng lai và cán cân vốn",
+      "Cán cân vãng lai, cán cân vốn, thay đổi dự trữ ngoại hối",
+      "Cán cân vãng lai, cán cân vốn và sai sót trong thống kê"
+    ],
+    a: 0
+  },
+  {
+    id: 82,
+    q: "Theo ULB 1930, hối phiếu không ghi địa điểm ký phát có hiệu lực không?",
+    opts: [
+      "a. Có",
+      "b. Không",
+      "c. Lấy địa chỉ bên cạnh tên người ký phát hối phiếu"
+    ],
+    a: 2
+  },
+  {
+    id: 83,
+    q: "Theo Luật CCCN VN 2005, hối phiếu không ghi ngày ký phát có hiệu lực không?",
+    opts: ["a. Có", "b. Không"],
+    a: 1
+  },
+  {
+    id: 84,
+    q: "Hối phiếu nào ký phát không phù hợp với ULB 1930:",
+    opts: [
+      "a. Hối phiếu trả tiền sau 60 ngày kể từ ngày giao hàng",
+      "b. Hối phiếu trả tiền sau 60 ngày kể từ ngày nhìn thấy",
+      "c. Hối phiếu trả tiền sau 60 ngày kể từ ngày ký phát"
+    ],
+    a: 0
+  },
+  {
+    id: 85,
+    q: "Một hối phiếu ghi 'At 10 days after/from the Bill of Lading date (1/9/2008)', ngày đáo hạn là ngày nào?",
+    opts: ["a. 10/9/2008", "b. 11/9/2008"],
+    a: 1
+  },
+  {
+    id: 86,
+    q: "Hối phiếu có thể phát hành thành 3 bản gốc không?",
+    opts: ["a. Có", "b. Không"],
+    a: 0
+  },
+  {
+    id: 87,
+    q: "Theo Luật CCCN VN 2005, người ký phát hối phiếu có thể ký phát cho mình là người hưởng lợi?",
+    opts: ["a. Có", "b. Không"],
+    a: 0
+  },
+  {
+    id: 88,
+    q: "Trong thanh toán quốc tế, người hưởng lợi đầu tiên của số tiền hối phiếu là ai?",
+    opts: [
+      "a. Người Xuất khẩu",
+      "b. Người Nhập khẩu",
+      "c. Ngân hàng"
+    ],
+    a: 0
+  },
+  {
+    id: 89,
+    q: "Việc ghi: 'Value received and charge the same to account of Sanyo co. ltd., Tokyo Japan. Drawn under Sumitomo Bank L/C no.0250302LC05 dated June 10.2008' có làm cho hối phiếu trở thành mệnh lệnh có điều kiện không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 90,
+    q: "Đặc điểm nào dưới đây của kỳ phiếu là KHÔNG đúng:",
+    opts: [
+      "a. Kỳ phiếu là một tờ giấy cam kết trả tiền vô điều kiện",
+      "b. Một kỳ phiếu có thể do một hay nhiều người ký phát",
+      "c. Kỳ phiếu không thể chuyển nhượng được"
+    ],
+    a: 2
+  },
+  {
+    id: 91,
+    q: "Theo BEA 1882 và UCC 1995 thì:",
+    opts: [
+      "Hối phiếu không bắt buộc có tiêu đề, miễn là nội dung thể hiện được đó là hối phiếu",
+      "Ngôn ngữ của tiêu đề phải cùng ngôn ngữ của toàn bộ nội dung hối phiếu",
+      "Cả a và b"
+    ],
+    a: 0
+  },
+  {
+    id: 92,
+    q: "Kỳ phiếu có chiết khấu được không?",
+    opts: ["a. Có", "b. Không"],
+    a: 0
+  },
+  {
+    id: 93,
+    q: "Hối phiếu nào chỉ có thể chuyển nhượng bằng thủ tục ký hậu:",
+    opts: [
+      "a. Hối phiếu theo lệnh",
+      "b. Hối phiếu vô danh",
+      "c. Hối phiếu đích danh",
+      "d. Cả a và b"
+    ],
+    a: 0
+  },
+  {
+    id: 94,
+    q: "Một hối phiếu trả ngay phải được xuất trình để thanh toán trong thời hạn:",
+    opts: [
+      "a. 1 năm kể từ ngày ký phát nếu hối phiếu được điều chỉnh bởi BEA 1882",
+      "b. 180 ngày kể từ ngày ký phát nếu hối phiếu được điều chỉnh bởi ULB 1930",
+      "c. 90 ngày kể từ ngày ký phát nếu hối phiếu được điều chỉnh bởi luật CCCN VN 2005",
+      "d. Bất kỳ thời gian nào trước khi hối phiếu đáo hạn"
+    ],
+    a: 2
+  },
+  {
+    id: 95,
+    q: "Theo ULB 1930, một chữ ký đơn giản của người bị ký phát ở mặt trước của hối phiếu có thể được hiểu là:",
+    opts: [
+      "Hành vi chấp nhận thanh toán",
+      "Hành vi ký chuyển nhượng",
+      "Hành vi bảo lãnh thanh toán",
+      "a hoặc c"
+    ],
+    a: 0
+  },
+{
+    id: 96,
+    q: "Ký chuyển nhượng là cần thiết để có thể chuyển nhượng:",
+    opts: [
+      "a. Hối phiếu vô danh",
+      "b. Hối phiếu theo lệnh",
+      "c. Cả (a) và (b)",
+      "d. Không phải (a) hay (b)"
+    ],
+    a: 1
+  },
+  {
+    id: 97,
+    q: "Hối phiếu phải được người trả tiền chấp nhận trước khi đáo hạn:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 1
+  },
+  {
+    id: 98,
+    q: "Ông A viết một tờ séc 100$ cho Ông B từ tài khoản của mình tại ngân hàng Citibank. Citibank là:",
+    opts: [
+      "a. Người ký phát",
+      "b. Người bị ký phát",
+      "c. Người thụ hưởng",
+      "d. Người bảo lãnh"
+    ],
+    a: 1
+  },
+  {
+    id: 99,
+    q: "Mike nhận được một tờ séc từ Cisco System Inc., rồi ký 'Mike' vào mặt sau của tờ séc. Hành động này là:",
+    opts: [
+      "Chuyển nhượng trao tay",
+      "Ký hậu theo lệnh",
+      "Ký hậu để trống",
+      "Ký hậu hạn chế"
+    ],
+    a: 2
+  },
+  {
+    id: 100,
+    q: "Nhận định nào sau đây là đúng:",
+    opts: [
+      "Séc thương mại và séc du lịch đều có thể chuyển nhượng",
+      "Séc thương mại không thể chuyển nhượng còn séc du lịch có thể chuyển nhượng",
+      "Séc thương mại và séc du lịch đều không thể chuyển nhượng",
+      "Séc thương mại có thể chuyển nhượng còn séc du lịch không thể chuyển nhượng"
+    ],
+    a: 3
+  },
+  {
+    id: 101,
+    q: "Một công cụ chuyển nhượng phải được người tạo lập ký.",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 0
+  },
+  {
+    id: 102,
+    q: "X ký phát một kỳ phiếu ghi 'Trả theo lệnh của Y'. Y chuyển nhượng kỳ phiếu này bằng cách ký tên mình rồi đưa cho Z. Nhận định nào sau đây đúng:",
+    opts: [
+      "X ký phát một công cụ vô danh và Y giữ nguyên nó ở dạng vô danh",
+      "X ký phát một công cụ vô danh và Y chuyển nó sang dạng theo lệnh",
+      "X ký phát một công cụ theo lệnh và Y chuyển nó sang dạng vô danh",
+      "X ký phát một công cụ theo lệnh và Y giữ nó ở dạng theo lệnh"
+    ],
+    a: 2
+  },
+  {
+    id: 103,
+    q: "Theo ULB 1930, người ký phát hối phiếu có được miễn trừ trách nhiệm đảm bảo chấp nhận hối phiếu không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 104,
+    q: "Ký hậu sau kỳ hạn trả tiền của hối phiếu theo ULB 1930 có bị coi là vô hiệu lực không?",
+    opts: ["a. Có", "b. Không"],
+    a: 1
+  },
+  {
+    id: 105,
+    q: "Theo luật CCCN VN 2005, hối phiếu có thể xuất trình để thanh toán qua bưu điện không?",
+    opts: ["a. Có", "b. Không"],
+    a: 0
+  },
+  {
+    id: 106,
+    q: "Theo luật CCCN VN 2005, trong trường hợp nào một hối phiếu đòi nợ bị coi là vô hiệu:",
+    opts: [
+      "a. Trên hối phiếu không ghi địa điểm thanh toán",
+      "b. Trên hối phiếu không ghi địa điểm ký phát",
+      "c. Trên hối phiếu không quy định thời hạn thanh toán",
+      "d. Trên hối phiếu không ghi người thụ hưởng"
+    ],
+    a: 3
+  },
+  {
+    id: 107,
+    q: "Một hối phiếu đòi nợ có cách ghi thời hạn thanh toán nào sau đây sẽ không có giá trị:",
+    opts: [
+      "a. '60 ngày kể từ ngày vận tải đơn (12/07/2008)'",
+      "b. '60 ngày sau ngày ký phát'",
+      "c. '60 ngày sau khi xuất trình'",
+      "d. '30 ngày sau ngày chấp nhận trả 70% số tiền hối phiếu và 60 ngày sau ngày chấp nhận thanh toán số tiền còn lại'"
+    ],
+    a: 3
+  },
+  {
+    id: 108,
+    q: "Một hối phiếu đòi nợ có cách ghi thời hạn thanh toán nào sau đây sẽ không có giá trị:",
+    opts: [
+      "a. '60 ngày kể từ ngày vận tải đơn'",
+      "b. '60 ngày sau ngày ký phát'",
+      "c. '60 ngày sau khi xuất trình'",
+      "d. Không có đáp án đúng"
+    ],
+    a: 0
+  },
+  {
+    id: 109,
+    q: "Người ký phát hối phiếu theo ULB 1930 có quyền được lập hối phiếu quy định 'không kháng nghị' là:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 0
+  },
+  {
+    id: 110,
+    q: "Theo Luật CCCN VN 2005, Người thụ hưởng hối phiếu đòi nợ có quyền xuất trình hối phiếu để thanh toán vào:",
+    opts: [
+      "Bất kỳ ngày nào",
+      "Ngày đáo hạn của hối phiếu",
+      "Ngày đáo hạn của hối phiếu hoặc trong thời hạn 5 ngày tiếp theo",
+      "Ngày đáo hạn của hối phiếu hoặc trong thời hạn 5 ngày làm việc tiếp theo"
+    ],
+    a: 3
+  },
+  {
+    id: 111,
+    q: "Theo luật CCCN VN 2005, số tiền của séc phải được ghi:",
+    opts: ["a. Bằng số", "b. Bằng chữ", "c. Bằng số và bằng chữ"],
+    a: 2
+  },
+  {
+    id: 112,
+    q: "Ngân hàng thanh toán sẽ từ chối trả tiền người cầm séc nếu trên séc:",
+    opts: [
+      "a. Không ghi số tài khoản của người ký phát",
+      "b. Không ghi số hiệu của séc",
+      "c. Không ghi địa điểm thanh toán",
+      "d. Số tiền ghi bằng chữ khác với số tiền ghi bằng số"
+    ],
+    a: 3
+  },
+  {
+    id: 113,
+    q: "Một hối phiếu đòi nợ bị từ chối thanh toán khi đến hạn, người thụ hưởng hối phiếu này có quyền truy đòi số tiền đối với:",
+    opts: [
+      "Người ký phát",
+      "Người chuyển nhượng",
+      "Người bảo lãnh",
+      "Cả 3 người trên"
+    ],
+    a: 3
+  },
+  {
+    id: 114,
+    q: "Người thụ hưởng hối phiếu đòi nợ phải thông báo việc bị từ chối thanh toán hoặc chấp nhận thanh toán, cho:",
+    opts: [
+      "Người ký phát, người chuyển nhượng",
+      "Người ký phát, người chuyển nhượng, người bảo lãnh",
+      "Các bên liên quan đến hối phiếu bao gồm cả người bị ký phát"
+    ],
+    a: 1
+  },
+  {
+    id: 115,
+    q: "Một hối phiếu được kí phát tại Anh, trên đó không có tiêu đề 'Bill of Exchange', hỏi người nhập khẩu Việt Nam có quyền từ chối thanh toán hối phiếu này không?",
+    opts: [
+      "Có thể từ chối thanh toán vì hối phiếu bất hợp lệ theo quy định của luật CCCN 2005",
+      "Có thể từ chối thanh toán vì hối phiếu bất hợp lệ theo quy định của luật ULB 1930",
+      "Không thể từ chối thanh toán vì hối phiếu là hợp lệ theo quy định của BEA 1882"
+    ],
+    a: 2
+  },
+  {
+    id: 116,
+    q: "Theo Luật công cụ chuyển nhượng năm 2005 của Việt Nam, một hối phiếu đòi nợ có số tiền chỉ được ghi bằng số hoặc chỉ được ghi bằng chữ là:",
+    opts: [
+      "Hối phiếu vô hiệu",
+      "Hối phiếu vẫn được thanh toán nếu các số tiền đó giống nhau",
+      "Việc thanh toán do người bị kí phát quyết định",
+      "Hối phiếu có hiệu lực"
+    ],
+    a: 0
+  },
+  {
+    id: 117,
+    q: "Khi trả tiền, người nhập khẩu có thể kí phát những phương tiện thanh toán nào?",
+    opts: [
+      "a. Hối phiếu (Bill of Exchange)",
+      "b. Kì phiếu (Promissory Notes)",
+      "c. Séc (Cheques)",
+      "d. b và c"
+    ],
+    a: 3
+  },
+  {
+    id: 118,
+    q: "Theo luật CCCN VN 2005, có những hình thức kí chuyển nhượng nào?",
+    opts: [
+      "a. Kí chuyển nhượng để trống",
+      "b. Kí chuyển nhượng đầy đủ",
+      "c. Kí chuyển nhượng theo lệnh",
+      "d. a và b"
+    ],
+    a: 3
+  },
+  {
+    id: 119,
+    q: "Theo ULB 1930, hối phiếu là một mệnh lệnh đòi tiền:",
+    opts: [
+      "a. Vô điều kiện",
+      "b. Bảo lưu điều kiện",
+      "c. Hai bên tự do thỏa thuận các điều kiện",
+      "d. Theo ý chí của người tạo lập"
+    ],
+    a: 0
+  },
+  {
+    id: 120,
+    q: "Khi tạo lập Séc thương mại quốc tế, yêu cầu người nhập khẩu phải:",
+    opts: [
+      "a. Có hợp đồng vay tín dụng quốc tế",
+      "b. Có bảo lãnh thanh toán của ngân hàng",
+      "c. Có số dư trên tài khoản tại ngân hàng",
+      "d. Cả ba phương án trên đều đúng"
+    ],
+    a: 2
+  },
+  {
+    id: 121,
+    q: "Một hối phiếu trả sau có thể phát hành '.....x ngày kể từ..':",
+    opts: [
+      "a. ngày ký phát hối phiếu",
+      "b. ngày chấp nhận hối phiếu",
+      "c. ngày xuất trình hối phiếu",
+      "d. Cả a, b, c đều đúng"
+    ],
+    a: 3
+  },
+  {
+    id: 122,
+    q: "Khi tạo lập hối phiếu thương mại, người xuất khẩu phải có số dư trên tài khoản tại Ngân hàng:",
+    opts: ["a. Đúng", "b. Sai", "c. Do Ngân hàng quyết định"],
+    a: 1
+  },
+  {
+    id: 123,
+    q: "Theo Luật CCCN 2005, trong trường hợp hối phiếu bị từ chối chấp nhận hoặc từ chối thanh toán, người thụ hưởng phải thông báo cho người ký phát hoặc người chuyển nhượng, người bảo lãnh... trong thời hạn:",
+    opts: [
+      "4 ngày làm việc kể từ ngày hối phiếu bị từ chối",
+      "2 ngày làm việc kể từ ngày hối phiếu bị từ chối",
+      "3 ngày làm việc kể từ ngày hối phiếu bị từ chối",
+      "4 ngày dương lịch kể từ ngày hối phiếu bị từ chối"
+    ],
+    a: 0
+  },
+  {
+    id: 124,
+    q: "Theo Luật CCCN 2005, thời hạn chấp nhận hoặc từ chối chấp nhận hối phiếu:",
+    opts: [
+      "a. 2 ngày làm việc kể từ ngày hối phiếu được xuất trình",
+      "b. 2 ngày làm việc kể từ ngày hối phiếu đến hạn",
+      "c. Cả a và b"
+    ],
+    a: 0
+  },
+  {
+    id: 125,
+    q: "Hối phiếu nào có thể chuyển nhượng bằng thủ tục ký hậu:",
+    opts: [
+      "a. Hối phiếu theo lệnh",
+      "b. Hối phiếu vô danh",
+      "c. Hối phiếu đích danh",
+      "d. Cả a và b"
+    ],
+    a: 0
+  },
+  {
+    id: 126,
+    q: "Có thể từ chối trả tiền hối phiếu đòi nợ từng phần hay không?",
+    opts: ["a. Có thể", "b. Không thể"],
+    a: 0
+  },
+  {
+    id: 127,
+    q: "Theo ULB năm 1930, có thể chấp nhận hối phiếu bằng văn thư riêng biệt hay không?",
+    opts: ["a. Không", "b. Có"],
+    a: 0
+  },
+  {
+    id: 128,
+    q: "Ai là người ký phát séc thương mại quốc tế:",
+    opts: [
+      "a. Người xuất khẩu hàng hoá",
+      "b. Người nhập khẩu hàng hoá"
+    ],
+    a: 1
+  },
+  {
+    id: 129,
+    q: "Loại séc nào có quy định thời hạn hiệu lực:",
+    opts: ["a. Séc du lịch", "b. Séc thương mại"],
+    a: 1
+  },
+  {
+    id: 130,
+    q: "Ai là người ký phát hối phiếu nhận nợ:",
+    opts: [
+      "a. Người xuất khẩu hàng hoá",
+      "b. Người nhập khẩu hàng hoá",
+      "c. Ngân hàng phát hành L/C",
+      "d. Ngân hàng thông báo L/C"
+    ],
+    a: 1
+  },
+  {
+    id: 131,
+    q: "Thời hạn hiệu lực của hối phiếu trả tiền ngay theo luật CCCN VN 2005 là:",
+    opts: [
+      "a. 180 ngày kể từ ngày ký phát hối phiếu",
+      "b. 90 ngày kể từ ngày ký phát hối phiếu",
+      "c. Do các bên thoả thuận"
+    ],
+    a: 1
+  },
+  {
+    id: 132,
+    q: "Người ký phát hối phiếu đòi nợ là:",
+    opts: [
+      "a. Người nhập khẩu hàng hoá",
+      "b. Ngân hàng",
+      "c. Người xuất khẩu hàng hoá"
+    ],
+    a: 2
+  },
+  {
+    id: 133,
+    q: "Một thương nhân Anh quốc ký phát hối phiếu đòi tiền một thương nhân Hồng Kông, trên hối phiếu ghi lý do của việc đòi tiền. Thương nhân Hồng Kông có quyền từ chối thanh toán hối phiếu không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 134,
+    q: "Hình mẫu hối phiếu thương mại có quyết định đến tính pháp lý của hối phiếu hay không?",
+    opts: ["a. Có", "b. Không"],
+    a: 1
+  },
+  {
+    id: 135,
+    q: "Hối phiếu có thể:",
+    opts: ["Viết tay", "In sẵn", "Đánh máy", "Cả 3 cách trên"],
+    a: 3
+  },
+  {
+    id: 136,
+    q: "Theo Luật CCCN VN 2005, trong trường hợp có sự khác nhau giữa số tiền ghi bằng số và số tiền ghi bằng chữ trên hối phiếu thương mại thì:",
+    opts: [
+      "Thanh toán số tiền nhỏ hơn",
+      "Từ chối thanh toán",
+      "Thanh toán theo số tiền ghi bằng chữ",
+      "Thanh toán theo số tiền ghi bằng số"
+    ],
+    a: 2
+  },
+  {
+    id: 137,
+    q: "Có thể ký phát séc khi:",
+    opts: [
+      "Trên tài khoản hết tiền nhưng được hưởng tín dụng thấu chi",
+      "TK có tiền",
+      "Cả a và b"
+    ],
+    a: 2
+  },
+  {
+    id: 138,
+    q: "Séc ra đời từ chức năng:",
+    opts: [
+      "Phương tiện thanh toán của tiền tệ",
+      "Phương tiện cất trữ của tiền tệ",
+      "Cả 2 phương án trên"
+    ],
+    a: 0
+  },
+  {
+    id: 139,
+    q: "Khi ta nhận được hối phiếu đòi tiền của thương nhân ở nước Pháp, trên hối phiếu không in tiêu đề 'Hối phiếu', người trả tiền có quyền từ chối thanh toán hay không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 140,
+    q: "Có thể tạo lập hối phiếu bằng:",
+    opts: [
+      "Chứng thư",
+      "Qua điện thoại, ghi vào băng cát sét hoặc ghi vào băng Video",
+      "Ghi vào đĩa từ",
+      "a và b"
+    ],
+    a: 0
+  },
+{
+    id: 141,
+    q: "Hợp đồng thương mại ghi '...Available by 30% at sight, 70% at 90 days after B/L Date' thuộc loại nào:",
+    opts: ["Sight payment", "Deferred payment", "Mixed payment"],
+    a: 2
+  },
+  {
+    id: 142,
+    q: "Theo UCP 600, người hưởng lợi ký trên chứng từ hóa đơn thương mại không đúng vị trí bị ngân hàng từ chối thanh toán không?",
+    opts: ["Không", "Có"],
+    a: 0
+  },
+  {
+    id: 143,
+    q: "Theo UCP 600, ngân hàng có quyền từ chối thanh toán chứng từ vận tải đơn có chữ ký không đúng vị trí không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 144,
+    q: "L/C qui định các chứng từ xuất trình phải dẫn chiếu số hợp đồng HNNT001187, B/L dẫn chiếu hợp đồng HNNT0011187. Theo UCP 600, bộ chứng từ có bị từ chối thanh toán không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 145,
+    q: "Chứng từ nào sau đây cần mang tên giống hệt L/C yêu cầu?",
+    opts: [
+      "a. Packing List, packing note",
+      "b. Bill of lading",
+      "c. C/O",
+      "d. Không có chứng từ nào"
+    ],
+    a: 3
+  },
+  {
+    id: 146,
+    q: "Một chứng từ không ghi tiêu đề là 'Giấy chứng nhận xuất xứ' (C/O) nhưng nội dung trên đó thể hiện đúng chức năng của C/O có được ngân hàng chấp nhận thanh toán theo UCP600?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 147,
+    q: "Một doanh nghiệp Việt Nam xuất trình chứng từ không ghi tiêu đề là 'Hối phiếu' nhưng nội dung trên đó thể hiện đúng chức năng của hối phiếu có được ngân hàng chấp nhận thanh toán theo UCP600?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 148,
+    q: "L/C yêu cầu xuất trình 2 chứng từ: Cert of Quantity in 1 copy và Cert of Quality in 1 copy nhưng người xuất trình lập một chứng từ kết hợp Certificate of Quality and Quantity. Theo UCP 600, người xuất khẩu cần xuất trình:",
+    opts: [
+      "Một bản sao",
+      "Một bản gốc và một bản sao",
+      "Hai bản gốc",
+      "Hai bản sao"
+    ],
+    a: 2
+  },
+  {
+    id: 149,
+    q: "L/C yêu cầu xuất trình 2 chứng từ: Packing List in 1 original và Weight List in 1 original nhưng người xuất trình lập một chứng từ kết hợp Weight and Packing List. Theo UCP 600, người xuất khẩu có thể xuất trình:",
+    opts: [
+      "Một bản gốc",
+      "Một bản gốc và một bản sao",
+      "Hai bản gốc",
+      "Cả 3 trường hợp trên đều được"
+    ],
+    a: 2
+  },
+  {
+    id: 150,
+    q: "Số tiền L/C là 1.430.000 USD, hóa đơn thương mại phát hành ghi: 'Amount: 1.000.000 GBP (at exchange rate GBP/USD = 1,430)'. Theo UCP 600, hóa đơn này có được chấp nhận thanh toán không?",
+    opts: ["Không", "Có"],
+    a: 0
+  },
+  {
+    id: 151,
+    q: "L/C yêu cầu: 'A full set (3/3) of Original Bill of Lading', thì người XK phải xuất trình mấy bản gốc:",
+    opts: [
+      "a. Ít nhất 1 bản gốc",
+      "b. 2 bản gốc 1 bản sao",
+      "c. Phải xuất trình cả 3 bản gốc",
+      "d. b hoặc c"
+    ],
+    a: 2
+  },
+  {
+    id: 152,
+    q: "Theo UCP600, ngân hàng có cần kiểm tra nội dung mặt sau vận đơn không:",
+    opts: ["a. Có", "b. Không"],
+    a: 1
+  },
+  {
+    id: 153,
+    q: "L/C yêu cầu Shipped on Board Ocean Bill of Lading. Trên vận đơn có ghi chú 'Shipped on board' nhưng không ghi ngày thì ngày giao hàng là ngày phát hành vận đơn:",
+    opts: ["Đúng", "Sai", "Không xác định được"],
+    a: 0
+  },
+  {
+    id: 154,
+    q: "L/C quy định Cảng bốc hàng (loading port): Vũng Tàu, trên B/L ghi cảng bốc hàng (loading port): Sài Gòn nhưng có ghi chú Nơi nhận hàng để gửi (Place of Receipt): Vũng Tàu. Theo UCP 600, B/L này có được chấp nhận không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 155,
+    q: "Nếu L/C không ghi rõ là có cho phép chuyển tải không, thì B/L thể hiện chuyển tải có được chấp nhận không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 156,
+    q: "Chứng từ bảo hiểm do ai cấp mới có giá trị:",
+    opts: [
+      "Công ty bảo hiểm ký",
+      "Đại lý ký",
+      "Người ủy quyền của đại lý ký",
+      "Cả 3 đáp án trên"
+    ],
+    a: 3
+  },
+  {
+    id: 157,
+    q: "L/C yêu cầu xuất trình trọn bộ chứng từ bảo hiểm gồm 3 bản. Người bảo hiểm phát hành 3 bản gốc chứng từ bảo hiểm. Theo UCP 600, để được thanh toán người xuất khẩu phải xuất trình:",
+    opts: [
+      "Trọn bộ gốc chứng từ bảo hiểm",
+      "Một bản gốc, còn lại là bản sao",
+      "Hai bản gốc, một bản sao",
+      "Cả ba trường hợp trên đều được"
+    ],
+    a: 0
+  },
+  {
+    id: 158,
+    q: "L/C yêu cầu xuất trình trọn bộ chứng từ bảo hiểm gồm 3 bản. Theo UCP 600, để được thanh toán người xuất khẩu phải xuất trình:",
+    opts: [
+      "Trọn bộ gốc chứng từ bảo hiểm",
+      "Một bản gốc, còn lại là bản sao",
+      "Hai bản gốc, một bản sao",
+      "Cả ba trường hợp trên đều được"
+    ],
+    a: 3
+  },
+  {
+    id: 159,
+    q: "Phương thức chuyển tiền thường áp dụng trong những trường hợp nào sau đây, TRỪ:",
+    opts: [
+      "a. Người xuất khẩu và người nhập khẩu tín nhiệm lẫn nhau",
+      "b. Giá trị hợp đồng lớn",
+      "c. Các giao dịch phi thương mại",
+      "d. a và b"
+    ],
+    a: 1
+  },
+  {
+    id: 160,
+    q: "Đặc điểm nào sau đây là KHÔNG ĐÚNG với phương thức nhờ thu:",
+    opts: [
+      "a. Người xuất khẩu ủy thác cho ngân hàng của mình thu tiền hộ trên cơ sở hối phiếu và chứng từ thương mại.",
+      "b. Ngân hàng có trách nhiệm kiểm tra chứng từ do người xuất khẩu xuất trình.",
+      "c. Ngân hàng thu hộ không chịu trách nhiệm thu được tiền hay không.",
+      "d. Không có đáp án đúng."
+    ],
+    a: 1
+  },
+  {
+    id: 161,
+    q: "Phương thức nhờ thu trơn KHÔNG khác với phương thức nhờ thu kèm chứng từ:",
+    opts: [
+      "a. Về loại chứng từ nhờ thu",
+      "b. Về trách nhiệm của ngân hàng trong việc khống chế chứng từ theo các điều kiện nhờ thu",
+      "c. Về trách nhiệm của ngân hàng trong việc thu hộ tiền từ người trả tiền",
+      "d. a và b"
+    ],
+    a: 2
+  },
+  {
+    id: 162,
+    q: "Tín dụng dự phòng có đặc điểm:",
+    opts: [
+      "Là cam kết có thể hủy ngang, bằng văn bản của ngân hàng phát hành cam kết thanh toán cho người xuất khẩu nếu người nhập khẩu không hoàn thành nghĩa vụ thanh toán",
+      "Là cam kết độc lập, ràng buộc, bằng văn bản, không thể hủy ngang của ngân hàng phát hành cam kết thanh toán cho người nhập khẩu nếu người xuất khẩu không hoàn thành nghĩa vụ giao hàng",
+      "a và b"
+    ],
+    a: 1
+  },
+  {
+    id: 163,
+    q: "Theo UCP 600 2007 ICC, thế nào là một xuất trình phù hợp?",
+    opts: [
+      "a. Phù hợp với các điều kiện và điều khoản của Thư tín dụng",
+      "b. Phù hợp với các điều khoản có thể áp dụng của UCP 600 2007 ICC",
+      "c. Phù hợp với Tập quán ngân hàng tiêu chuẩn quốc tế ISBP 681 2007 ICC",
+      "d. Cả a, b và c"
+    ],
+    a: 3
+  },
+  {
+    id: 164,
+    q: "Theo UCP 600 2007 ICC, các điều kiện và điều khoản của Thư tín dụng gốc sẽ không còn giá trị hiệu lực đối với Người thụ hưởng cho đến khi nào Người thụ hưởng truyền đạt chấp nhận sửa đổi của mình đến Ngân hàng đã thông báo sửa đổi đó.",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 165,
+    q: "Theo UCP 600 2007 ICC, một Thư tín dụng không thể sửa đổi hoặc không thể hủy bỏ nếu như không có sự đồng ý của:",
+    opts: [
+      "Người yêu cầu sửa đổi, ngân hàng phát hành và người thụ hưởng",
+      "Ngân hàng phát hành và người thụ hưởng",
+      "Ngân hàng phát hành, ngân hàng xác nhận (nếu có) và người thụ hưởng"
+    ],
+    a: 2
+  },
+  {
+    id: 166,
+    q: "Thời hạn hiệu lực của L/C được tính từ:",
+    opts: [
+      "a. Ngày giao hàng đến ngày xuất trình chứng từ của L/C",
+      "b. Ngày mở L/C đến ngày xuất trình chứng từ của L/C",
+      "c. Ngày mở L/C đến ngày hết hạn hợp đồng",
+      "d. Ngày mở L/C đến ngày hết hạn hiệu lực của L/C"
+    ],
+    a: 3
+  },
+  {
+    id: 167,
+    q: "Một L/C yêu cầu hối phiếu có thời hạn 60 ngày kể từ ngày vận tải đơn, trong bộ chứng từ L/C này có 3 bộ vận tải đơn được xuất trình. Ngày đáo hạn của hối phiếu được tính từ ngày nào:",
+    opts: [
+      "Vận tải đơn ký ngày 15 tháng 3",
+      "Vận tải đơn ký ngày 18 tháng 3",
+      "Vận tải đơn ký ngày 20 tháng 3"
+    ],
+    a: 2
+  },
+  {
+    id: 168,
+    q: "Ngân hàng xác nhận đã thông báo về sửa đổi L/C tới người thụ hưởng, nhưng không đề cập đến việc xác nhận sửa đổi đó. Vậy:",
+    opts: [
+      "Sửa đổi đó đã được xác nhận",
+      "Sửa đổi đó không được xác nhận",
+      "Việc xác nhận sửa đổi là hủy ngang",
+      "Không có đáp án nào đúng"
+    ],
+    a: 1
+  },
+  {
+    id: 169,
+    q: "L/C có một điều khoản quy định rằng bất kỳ sửa đổi nào cũng sẽ có hiệu lực trừ phi sửa đổi đó bị từ chối trong vòng 3 ngày kể từ ngày thông báo. Đáp án nào sau đây là đúng:",
+    opts: [
+      "a. Sửa đổi đó có hiệu lực",
+      "b. Sửa đổi đó chỉ có hiệu lực nếu người hưởng lợi chấp nhận sửa đổi",
+      "c. Điều khoản đó không được xem xét đến",
+      "d. Người hưởng lợi không nên chấp nhận điều kiện này trong L/C"
+    ],
+    a: 2
+  },
+  {
+    id: 170,
+    q: "Trong sửa đổi L/C có một điều khoản quy định rằng bất kỳ sửa đổi nào cũng sẽ có hiệu lực trừ phi sửa đổi đó bị từ chối trong vòng 3 ngày kể từ ngày thông báo. Đáp án nào sau đây là đúng:",
+    opts: [
+      "Sửa đổi đó có hiệu lực",
+      "Sửa đổi đó chỉ có hiệu lực nếu người hưởng lợi chấp nhận sửa đổi",
+      "Điều khoản đó không được xem xét đến",
+      "Người hưởng lợi không nên chấp nhận điều kiện này trong L/C"
+    ],
+    a: 2
+  },
+  {
+    id: 171,
+    q: "Một L/C hết hạn hiệu lực vào ngày 20/8/2008. Người hưởng lợi đã xuất trình bộ chứng từ vào ngày 14/8/2008 cho một ngân hàng chỉ định. Biết ngân hàng chỉ làm việc từ thứ hai đến thứ sáu. Theo quy định của UCP 600, ngày nào là ngày kiểm tra chứng từ cuối cùng của ngân hàng chỉ định?",
+    opts: ["a. 18/8/2008", "b. 19/8/2008", "c. 20/8/2008", "d. 21/8/2008"],
+    a: 3
+  },
+  {
+    id: 172,
+    q: "L/C yêu cầu xuất trình một hối phiếu trả sau 60 ngày kể từ ngày vận đơn. Vận đơn được ký vào ngày 30/9/2008, NHPH nhận được bộ chứng từ ngày 5/10/2008. Do bộ chứng từ có sai sót, NHPH thông báo sai sót cho Người yêu cầu ngày 10/10/2008. Người yêu cầu chấp nhận sai sót ngày 15/10/2008. Ngày 16/10/2008, NHPH chấp nhận thông báo chấp nhận sai sót. Hỏi hối phiếu đáo hạn ngày nào theo UCP 600?",
+    opts: ["a. 29/11/2008", "b. 30/11/2008", "c. 14/12/2008", "d. 15/12/2008"],
+    a: 0
+  },
+  {
+    id: 173,
+    q: "L/C yêu cầu xuất trình một hối phiếu trả sau 60 ngày kể từ ngày xuất trình. Vận đơn được ký ngày 30/9/2008, NHPH nhận được bộ chứng từ ngày 5/10/2008. Do bộ chứng từ có sai sót, NHPH thông báo sai sót cho Người yêu cầu ngày 10/10/2008. Người yêu cầu chấp nhận sai sót ngày 15/10/2008. Ngày 16/10/2008, NHPH chấp nhận thông báo chấp nhận sai sót. Hỏi hối phiếu đáo hạn ngày nào theo UCP 600?",
+    opts: ["a. 29/11/2008", "b. 04/12/2008", "c. 14/12/2008", "d. 15/12/2008"],
+    a: 3
+  },
+  {
+    id: 174,
+    q: "NHPH yêu cầu NHTB xác nhận L/C. Phí xác nhận do người hưởng lợi chịu. NHTB đã thông báo và xác nhận mà không nhận được phí. Sau đó người hưởng lợi xuất trình chứng từ trực tiếp đến NHPH nên NHTB không thu được phí và đòi NHPH trả. Tuyên bố nào sau đây của NHPH là đúng theo UCP 600?",
+    opts: [
+      "Ngân hàng thông báo được cho là đã nhận phí xác nhận tại thời điểm thông báo xác nhận L/C",
+      "Ngân hàng phát hành sẽ thanh toán số tiền do ngân hàng thông báo đòi",
+      "Ngân hàng phát hành yêu cầu ngân hàng thông báo giải quyết vấn đề này cùng với người hưởng lợi",
+      "UCP 600 không quy định về vấn đề này"
+    ],
+    a: 1
+  },
+  {
+    id: 175,
+    q: "Thư tín dụng điều khoản đỏ (Red clause letter of credit) được sử dụng khi:",
+    opts: [
+      "a. Ngân hàng là người bị ký phát trên hối phiếu cam kết thanh toán số tiền ghi trên hối phiếu vào thời điểm đáo hạn khi hối phiếu đã được ký chấp nhận",
+      "b. Người xuất khẩu, là người hưởng lợi, lấy L/C này làm vật thế chấp để mở một L/C khác",
+      "c. Người nhập khẩu trả trước cho người xuất khẩu",
+      "d. Ngân hàng cấp tín dụng ứng trước cho người xuất khẩu"
+    ],
+    a: 2
+  },
+  {
+    id: 176,
+    q: "Trong phương thức thanh toán ghi sổ (Open Account), căn cứ đòi tiền là:",
+    opts: [
+      "a. Giá trị ghi sổ của người xuất khẩu",
+      "b. Giá trị ghi sổ của người nhập khẩu",
+      "c. Giá trị ghi sổ của ngân hàng của người xuất khẩu",
+      "d. Cả a và b"
+    ],
+    a: 0
+  },
+  {
+    id: 177,
+    q: "Trong phương thức nhờ thu, điều kiện chấp nhận thanh toán đổi lấy chứng từ (Documents against Acceptance) có nghĩa là:",
+    opts: [
+      "Người mua ký chấp nhận thanh toán vào hối phiếu trả tiền sau",
+      "Người mua có thể nhận được các chứng từ thương mại sau khi ký chấp nhận vào hối phiếu trả tiền sau",
+      "Người mua có thể nhận được các chứng từ thương mại sau khi phát hành giấy cam kết trả một số tiền nhất định cho người hưởng lợi",
+      "Người mua có thể nhận được các chứng từ thương mại sau khi thanh toán tiền hàng"
+    ],
+    a: 1
+  },
+  {
+    id: 178,
+    q: "Một hợp đồng nhập khẩu 1000 MT than ký ngày 15/08/2008 qui định thời hạn giao hàng là ngày 27/09/2008. 10 ngày sau khi ký hợp đồng, người nhập khẩu ứng trước 150.000 USD cho người xuất khẩu và nhờ đó được hưởng chiết khấu với lãi suất 0,5%/tháng nên sẽ chỉ phải trả 149.250 USD sau khi nhận được hàng. Hỏi đơn giá hàng bán trước khi chiết khấu là bao nhiêu?",
+    opts: ["a. 150$/MT", "b. 300$/MT", "c. 158$/MT", "d. 308$/MT"],
+    a: 1
+  },
+  {
+    id: 179,
+    q: "Theo URC 522, sau khi Ngân hàng xuất trình thông báo về việc không thanh toán mà không nhận được chỉ thị gì, Ngân hàng xuất trình sẽ được phép chuyển trả lại chứng từ cho Ngân hàng đã gửi đến trong thời hạn:",
+    opts: ["10 ngày", "60 ngày", "30 ngày", "càng sớm càng tốt"],
+    a: 1
+  },
+  {
+    id: 180,
+    q: "Theo UCP 600, sau khi Ngân hàng phát hành thông báo về việc bộ chứng từ bị từ chối thanh toán mà không nhận được chỉ thị gì từ Người thụ hưởng, Ngân hàng phát hành sẽ được phép chuyển trả lại chứng từ cho Ngân hàng đã gửi đến trong thời hạn?",
+    opts: [
+      "Bất kỳ thời gian nào",
+      "60 ngày",
+      "30 ngày",
+      "UCP không có quy định cụ thể"
+    ],
+    a: 0
+  },
+  {
+    id: 181,
+    q: "Theo URC 522, trong trường hợp Lệnh nhờ thu qui định mọi chi phí và lệ phí là do người trả tiền chịu, và những khoản phí này không thể bỏ qua, nhưng người này lại không chịu trả thì Ngân hàng xuất trình có thể thu phí:",
+    opts: [
+      "từ số tiền được thanh toán cuối cùng",
+      "từ Ngân hàng thu",
+      "từ Ngân hàng chuyển",
+      "không có đáp án đúng"
+    ],
+    a: 3
+  },
+  {
+    id: 182,
+    q: "Theo URC 522, trong trường hợp Lệnh nhờ thu qui định mọi chi phí và lệ phí là do người trả tiền chịu, nhưng người này lại không chịu trả thì Ngân hàng xuất trình có thể thu phí:",
+    opts: [
+      "từ số tiền được thanh toán cuối cùng",
+      "từ Ngân hàng chuyển",
+      "không có đáp án đúng",
+      "bỏ qua khoản phí"
+    ],
+    a: 0
+  },
+  {
+    id: 183,
+    q: "Với điều kiện D/A, Người trả tiền có thể phát hành một thư cam kết trả tiền (letter of undertaking) thay vì phải chấp nhận thanh toán (acceptance) hối phiếu là:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 184,
+    q: "Một L/C qui định xuất trình: Certificate of Quantity và Certificate of Quality như 2 chứng từ riêng biệt. Nhưng cơ quan giám định cấp cho người hưởng lợi L/C 1 chứng từ hỗn hợp Certificate of Quantity and Quality. Trong trường hợp này, bộ chứng từ có hợp lệ?",
+    opts: [
+      "Không hợp lệ, ngân hàng từ chối thanh toán",
+      "Không hợp lệ, ngân hàng đề nghị xuất trình lại",
+      "Có hợp lệ, ngân hàng phải thanh toán"
+    ],
+    a: 2
+  },
+  {
+    id: 185,
+    q: "Thông thường mặt sau của vận đơn có in các điều khoản và điều kiện vận tải bằng chữ rất nhỏ. Người thụ hưởng L/C xuất trình vận đơn mà mặt sau để trắng, không có in chữ, có được chấp nhận là hợp lệ không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+{
+    id: 186,
+    q: "L/C quy định: Trị giá thanh toán: 15.000USD, Mô tả hàng hoá: 10MT coffee. Nhưng hoá đơn thương mại xuất trình ghi: Trị giá: 15.000USD, Khối lượng hàng: 10,5 MT Coffee. Theo UCP 600, bộ chứng từ có sai biệt không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 187,
+    q: "L/C quy định: Trị giá thanh toán 15.000USD, Hàng hoá giao: 100 Set TV. Nhưng hoá đơn thương mại ghi: Trị giá thanh toán: 15.000USD, Số lượng TV: 104 set. Theo UCP 600, chứng từ có bất hợp lệ không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 188,
+    q: "Ngày xuất trình bộ chứng từ muộn nhất theo quy định của L/C là ngày 07/07/2008. Nhưng đúng ngày 07/07/2008, ngân hàng đóng cửa vì bị hoả hoạn nên đến ngày 08/07/2008, chứng từ mới được xuất trình đến ngân hàng. Trường hợp này có bị coi là xuất trình muộn?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 189,
+    q: "Khi thực hiện lệnh chuyển tiền trong thương mại quốc tế, có ít nhất bao nhiêu bên tham gia vào quy trình thanh toán?",
+    opts: ["2 bên", "3 bên", "4 bên", "Nhiều hơn 4 bên"],
+    a: 2
+  },
+  {
+    id: 190,
+    q: "Một công ty thương mại phát hành một L/C theo yêu cầu của một khách hàng. Trong L/C không dẫn chiếu áp dụng UCP. Về mặt pháp lý L/C đó có giá trị thi hành được không?",
+    opts: ["Có", "Không", "Có, nhưng không được áp dụng UCP"],
+    a: 2
+  },
+  {
+    id: 191,
+    q: "Trong phương thức nhờ thu trơn, người xuất khẩu gửi chứng từ thương mại cho:",
+    opts: [
+      "a. Ngân hàng chuyển (Remitting bank)",
+      "b. Ngân hàng nhờ thu (Collecting bank)",
+      "c. Ngân hàng xuất trình (Presenting bank)",
+      "d. Người nhập khẩu (Importer)"
+    ],
+    a: 3
+  },
+  {
+    id: 192,
+    q: "Có thể ký phát hối phiếu đòi tiền Ngân hàng xác nhận L/C (Confirming bank) theo L/C xác nhận (confirmed L/C) được không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 193,
+    q: "Nếu L/C yêu cầu xuất trình vận đơn (bill of lading) phát hành 'theo lệnh của ngân hàng phát hành' và thông báo cho người yêu cầu mở L/C. Vận đơn được phát hành theo lệnh của người yêu cầu. Theo UCP600, Ngân hàng từ chối thanh toán là:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 194,
+    q: "Hối phiếu trong phương thức tín dụng chứng từ là một chứng từ bắt buộc:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 1
+  },
+  {
+    id: 195,
+    q: "Người thụ hưởng trong một thư tín dụng là:",
+    opts: [
+      "Người xuất khẩu",
+      "Người được người xuất khẩu chuyển nhượng quyền thực hiện L/C",
+      "Cả a và b"
+    ],
+    a: 2
+  },
+  {
+    id: 196,
+    q: "Theo UCP 600, 2007, ICC, thanh toán (honour) có nghĩa là:",
+    opts: [
+      "a. Trả tiền ngay",
+      "b. Cam kết trả tiền sau",
+      "c. Chấp nhận hối phiếu",
+      "d. Cả a, b và c"
+    ],
+    a: 3
+  },
+  {
+    id: 197,
+    q: "Chủ thể giao dịch trong phương thức TDCT là:",
+    opts: [
+      "a. Các ngân hàng và người thụ hưởng",
+      "b. Các ngân hàng và người yêu cầu",
+      "c. Người thụ hưởng và người yêu cầu",
+      "d. Các ngân hàng, người thụ hưởng và người yêu cầu"
+    ],
+    a: 3
+  },
+  {
+    id: 198,
+    q: "Một thư tín dụng không thể xác định được là trả tiền ngay, trả tiền sau, chấp nhận hay là có giá trị thương lượng thanh toán thì L/C đó được coi là:",
+    opts: [
+      "Trả tiền ngay",
+      "Trả tiền về sau",
+      "Chấp nhận hoặc là thương lượng thanh toán",
+      "L/C thiếu tính chân thật bề ngoài"
+    ],
+    a: 3
+  },
+  {
+    id: 199,
+    q: "Các đối tượng được điều chỉnh bởi URR 725, 2008, ICC là:",
+    opts: [
+      "a. Ngân hàng phát hành (Issuing bank)",
+      "b. Ngân hàng hoàn trả (Reimbursing bank)",
+      "c. Ngân hàng đòi tiền (Claiming bank)",
+      "d. Cả a, b và c"
+    ],
+    a: 3
+  },
+  {
+    id: 200,
+    q: "Thời hạn xuất trình chứng từ vận tải bản gốc theo UCP600, 2007, ICC là:",
+    opts: [
+      "a. Không muộn hơn 21 ngày dương lịch kể từ ngày giao hàng",
+      "b. Không được muộn hơn ngày hết hạn hiệu lực của L/C",
+      "c. Nếu không quy định thời hạn cụ thể thì thời hạn xuất trình vận tải bản gốc không được muộn hơn 21 ngày kể từ ngày giao hàng",
+      "d. Kết hợp a và b"
+    ],
+    a: 3
+  },
+  {
+    id: 201,
+    q: "Theo UCP600, 2007, ICC, người xuất trình (Presenter) là:",
+    opts: [
+      "a. Người thụ hưởng",
+      "b. Ngân hàng thông báo",
+      "c. Bất cứ bên nào khác được người thụ hưởng ủy quyền",
+      "d. Cả a, b và c"
+    ],
+    a: 3
+  },
+  {
+    id: 202,
+    q: "Theo UCP600, 2007, ICC, chứng từ vận tải hoàn hảo là loại chứng từ:",
+    opts: [
+      "a. Trên chứng từ không có ghi chú về tình trạng khuyết tật của hàng hóa và bao bì",
+      "b. Nhất thiết phải ghi chữ 'hoàn hảo' trên chứng từ",
+      "c. Cả a và b"
+    ],
+    a: 0
+  },
+  {
+    id: 203,
+    q: "Hối phiếu là chứng từ yêu cầu xuất trình theo quy định của L/C. Trên nội dung hối phiếu thể hiện số tiền ghi bằng số. Theo UCP 600, hối phiếu sẽ:",
+    opts: [
+      "Không có giá trị thanh toán vì không tuân thủ UCP 600",
+      "Được chấp nhận thanh toán nếu L/C quy định như thế",
+      "Được xem là chứng từ phụ",
+      "Không có phương án nào đúng"
+    ],
+    a: 1
+  },
+  {
+    id: 204,
+    q: "Doanh nghiệp A ký hợp đồng bán 10.000 chiếc sơ mi với giá 20 USD/chiếc, giá bình quân thị trường là 18,5 USD/đơn vị. Để đảm bảo thực hiện hợp đồng, doanh nghiệp A nên yêu cầu người nhập khẩu ứng trước tối thiểu:",
+    opts: ["a. 1.500 USD", "b. 15.000 USD", "c. 8.500 USD", "d. 10.000 USD"],
+    a: 1
+  },
+  {
+    id: 205,
+    q: "Một công ty nhập khẩu ký quỹ 50% giá trị của L/C, yêu cầu ngân hàng mở L/C cho người thụ hưởng với số tiền không quá 100.000USD, dẫn chiếu theo UCP 600. Trong nội dung của L/C đó có câu: 'Chúng tôi sẵn sàng trả tiền ngay hối phiếu ký phát đòi tiền người yêu cầu mở thư tín dụng'. Người thụ hưởng:",
+    opts: [
+      "Nên chấp nhận L/C nói trên vì đây là sự thỏa thuận của bên mua và bán",
+      "Không chấp nhận L/C nói trên vì hối phiếu sẽ không có giá trị thanh toán",
+      "Sẽ ký phát một hối phiếu có giá trị 50.000USD để đòi tiền người yêu cầu mở thư tín dụng và một hối phiếu 50.000 USD đòi tiền ngân hàng phát hành thư tín dụng",
+      "Không có phương án nào phù hợp"
+    ],
+    a: 1
+  },
+  {
+    id: 206,
+    q: "Nếu một L/C không ghi ngày hết hạn hiệu lực, có thể coi:",
+    opts: [
+      "a. Thời hạn hiệu lực L/C là vô hạn",
+      "b. Ngày cuối cùng xuất trình chứng từ quy định trong L/C là ngày hết hạn hiệu lực",
+      "c. Nếu L/C không quy định ngày xuất trình chứng từ thì ngày xuất trình chứng từ quy định trong điều 14c UCP 600 là ngày hết hạn hiệu lực của L/C",
+      "d. L/C này không có tính chân thật bề ngoài, do đó nó vô hiệu"
+    ],
+    a: 3
+  },
+  {
+    id: 207,
+    q: "Những nguyên tắc cơ bản của UCP 600 gồm:",
+    opts: [
+      "Thư tín dụng hình thành trên cơ sở hợp đồng thương mại nhưng sau khi hình thành xong thì độc lập hoàn toàn với hợp đồng thương mại",
+      "Các ngân hàng chỉ giao dịch bằng chứng từ",
+      "Các ngân hàng chỉ kiểm tra bề mặt của chứng từ",
+      "Cả a, b và c"
+    ],
+    a: 3
+  },
+  {
+    id: 208,
+    q: "Theo UCP 600 2007 ICC, cách quy định nào về 'nửa đầu' và 'nửa sau' của tháng 2 là đúng:",
+    opts: [
+      "a. 01/02/2008 đến 14/02/2009 và 15/02/2008 đến 28/02/2009",
+      "b. 01/02/2008 đến 15/02/2009 và 16/02/2008 đến 28/02/2009",
+      "c. Không có đáp án nào đúng"
+    ],
+    a: 1
+  },
+  {
+    id: 209,
+    q: "Theo UCP 600, trường hợp nào sau đây KHÔNG bị ngân hàng từ chối thanh toán:",
+    opts: [
+      "a. L/C được mở để nhập khẩu áo sơ mi nam, hóa đơn thương mại xuất trình ghi: Áo sơ mi",
+      "b. L/C yêu cầu ký mã hiệu (shipping mark) là ABC, vận đơn ghi hàng hóa 123",
+      "c. L/C yêu cầu người nhận hàng là ABC, giấy chứng nhận xuất xứ ghi XYZ",
+      "d. Không có đáp án đúng"
+    ],
+    a: 3
+  },
+  {
+    id: 210,
+    q: "Công ty XYZ mở 1 L/C cho công ty ABC hưởng lợi. L/C không quy định gì về bên thông báo trong vận đơn. Vậy bên thông báo có thể là:",
+    opts: [
+      "Công ty ABC",
+      "Công ty XYZ",
+      "Công ty Xuất nhập khẩu 123",
+      "Tất cả các đáp án trên"
+    ],
+    a: 3
+  },
+  {
+    id: 211,
+    q: "Một L/C được mở để nhập khẩu 15 ô tô Toyota. Người hưởng lợi xuất trình hóa đơn thương mại trong đó ghi 3 loại xe Toyota, mỗi loại 5 chiếc. Hóa đơn thương mại đó có được chấp nhận không?",
+    opts: ["Không", "Có", "Không quy định rõ ràng"],
+    a: 1
+  },
+  {
+    id: 212,
+    q: "Nếu là người xuất khẩu, anh (hay chị) chọn phương tiện thanh toán nào có lợi hơn:",
+    opts: [
+      "a. Chuyển tiền bằng điện (T/T)",
+      "b. Chuyển tiền bằng thư (M/T)"
+    ],
+    a: 0
+  },
+  {
+    id: 213,
+    q: "Khi cấp tín dụng ứng trước cho người xuất khẩu (tín dụng xuất khẩu), người nhập khẩu có nên yêu cầu người xuất khẩu giảm giá hàng xuất khẩu không?",
+    opts: ["Có nên", "Không nên"],
+    a: 0
+  },
+  {
+    id: 214,
+    q: "Khi yêu cầu ngân hàng chuyển tiền thanh toán một hối phiếu nhờ thu của khách hàng nước ngoài, người nhập khẩu Việt Nam thường phải xuất trình các chứng từ nào?",
+    opts: [
+      "Thư yêu cầu chuyển tiền, hợp đồng xuất khẩu, hợp đồng nội bán hàng nhập khẩu, giấy phép nhập khẩu (nếu có)",
+      "Thư yêu cầu chuyển tiền, hợp đồng xuất khẩu, giấy phép nhập khẩu (nếu có), Bộ chứng từ gửi hàng nhập khẩu",
+      "Bộ chứng từ gửi hàng nhập khẩu"
+    ],
+    a: 1
+  },
+  {
+    id: 215,
+    q: "Người viết đơn yêu cầu ngân hàng phát hành L/C là:",
+    opts: [
+      "a. Người xuất khẩu hàng hoá",
+      "b. Người nhập khẩu hàng hoá",
+      "c. Ngân hàng đại diện cho người xuất khẩu"
+    ],
+    a: 1
+  },
+  {
+    id: 216,
+    q: "Theo UCP 600, 2007, ICC, ai là người phát hành L/C:",
+    opts: [
+      "a. Công ty thương mại",
+      "b. Công ty tài chính",
+      "c. Ngân hàng thương mại",
+      "d. Bộ tài chính"
+    ],
+    a: 2
+  },
+  {
+    id: 217,
+    q: "UCP 600, 2007, ICC là một thông lệ quốc tế mang tính chất pháp lý:",
+    opts: ["a. Tuỳ ý", "b. Bắt buộc", "c. Vừa tùy ý, vừa bắt buộc"],
+    a: 0
+  },
+  {
+    id: 218,
+    q: "Theo UCP 600, 2007 một L/C chỉ có thể là:",
+    opts: [
+      "a. Revocable",
+      "b. Irrevocable",
+      "c. Không quy định cụ thể trong L/C thì nó là Irrevocable"
+    ],
+    a: 1
+  },
+  {
+    id: 219,
+    q: "Những quy tắc nào được dùng để điều chỉnh phương thức thanh toán nhờ thu:",
+    opts: [
+      "a. UCP 600, 2007, ICC",
+      "b. URC 522, 1995, ICC",
+      "c. URR 725, 2008, ICC"
+    ],
+    a: 1
+  },
+  {
+    id: 220,
+    q: "Theo URC 522, 1995, ICC, Các ngân hàng chuyển (Remitting Bank), ngân hàng thu (Collecting Bank) có trách nhiệm kiểm tra chứng từ nhờ thu:",
+    opts: [
+      "Có",
+      "Không",
+      "Tùy theo sự thỏa thuận giữa Ngân hàng và Người nhờ thu"
+    ],
+    a: 1
+  },
+  {
+    id: 221,
+    q: "Theo URC 522, 1995, ICC, trong trường hợp nào thì ngân hàng thu sẽ không giao chứng từ là đúng:",
+    opts: [
+      "a. Nếu chỉ thị nhờ thu quy định phí nhờ thu do người trả tiền chịu mà người trả tiền không trả phí nhờ thu",
+      "b. Nếu chỉ thị nhờ thu quy định phí nhờ thu do người trả tiền chịu và không thể bỏ qua mà người trả tiền không trả phí nhờ thu"
+    ],
+    a: 1
+  },
+  {
+    id: 222,
+    q: "Theo UCP 600, 2007, ICC, các ngân hàng có nên chấp nhận yêu cầu phát hành một L/C 'tương tự' là:",
+    opts: ["Nên", "Không nên"],
+    a: 1
+  },
+  {
+    id: 223,
+    q: "Theo UCP 600, 2007, ICC, trên cùng một chứng từ mà có phông chữ khác nhau, thậm chí có cả chữ viết tay, thì có coi chứng từ đó đã bị sửa chữa và thay đổi:",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 224,
+    q: "Theo UCP 600, 2007, ICC, chấp nhận sửa đổi từng phần của L/C là:",
+    opts: [
+      "a. Được phép",
+      "b. Không được phép",
+      "c. Không được phép và được coi như là thông báo từ chối sửa đổi"
+    ],
+    a: 2
+  },
+  {
+    id: 225,
+    q: "Ngân hàng có thể chấp nhận thanh toán Giấy chứng nhận giám định ghi ngày tháng phát hành sau ngày giao hàng trong trường hợp nào:",
+    opts: [
+      "L/C không quy định gì",
+      "L/C yêu cầu Giấy chứng nhận giám định trước khi giao hàng"
+    ],
+    a: 0
+  },
+  {
+    id: 226,
+    q: "Theo UCP 600, 2007, ICC, các chứng từ có in tiêu đề của công ty, khi ký có cần thiết phải nhắc lại tên của công ty bên cạnh chữ ký không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 227,
+    q: "Ngân hàng phát hành và Ngân hàng xác nhận có một khoảng thời gian tối đa để kiểm tra chứng từ nhiều nhất không quá:",
+    opts: [
+      "5 ngày ngân hàng cho mỗi ngân hàng",
+      "5 ngày theo lịch cho mỗi ngân hàng",
+      "5 ngày ngân hàng"
+    ],
+    a: 0
+  },
+  {
+    id: 228,
+    q: "Một B/L đã xoá từ 'clean' trên B/L đã ghi chú 'clean on board', hỏi ngân hàng có thể coi B/L là 'unclean' không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 229,
+    q: "Một vận đơn của người chuyên chở do thuyền trưởng ký mà không chỉ rõ tên của thuyền trưởng thì có được chấp nhận không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 230,
+    q: "Theo UCP 600, 2007, ICC, liệu một bộ vận đơn đầy đủ chỉ bao gồm một bản gốc (1/1)?",
+    opts: ["a. Có", "b. Không"],
+    a: 0
+  },
+{
+    id: 231,
+    q: "Trong một L/C ghi tham chiếu eUCP 1.1 2007 ICC, Người hưởng lợi có thể xuất trình tất cả các chứng từ bằng văn bản?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 232,
+    q: "Theo quy định của eUCP 1.1, 2007, ICC, Ngân hàng trả tiền có trách nhiệm kiểm tra nội dung dữ liệu của các chứng từ điện tử:",
+    opts: ["Không", "Có"],
+    a: 1
+  },
+  {
+    id: 233,
+    q: "Người hưởng lợi L/C xuất trình chứng từ điện tử có quyền xuất trình chứng từ mấy lần trong thời hạn xuất trình chứng từ quy định trong L/C:",
+    opts: ["Một lần duy nhất", "Nhiều hơn một lần"],
+    a: 1
+  },
+  {
+    id: 234,
+    q: "ISP 590, 1998, ICC áp dụng cho:",
+    opts: [
+      "a. L/C thương mại",
+      "b. L/C dự phòng",
+      "c. Cả L/C dự phòng và L/C thương mại"
+    ],
+    a: 1
+  },
+  {
+    id: 235,
+    q: "Theo eUCP 1.1 2007, ICC, ngày nào là ngày phát hành chứng từ điện tử:",
+    opts: [
+      "a. Ngày chứng từ được gửi đi",
+      "b. Ngày nhận được chứng từ bởi NH phát hành",
+      "c. Ngày mà vào ngày đó chứng từ được gửi đi bởi người phát hành chứng từ"
+    ],
+    a: 2
+  },
+  {
+    id: 236,
+    q: "Theo UCP 600, 2007, ICC, ngân hàng phát hành đã từ chối thanh toán với lý do ngày tháng ghi giữa các chứng từ mâu thuẫn nhau: 25 November 2007, 25 Nov 07, 2007.11.25 là:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 237,
+    q: "Một L/C có tham chiếu eUCP 1.1 2007, ICC, người hưởng lợi cho rằng L/C đó không có giá trị thực hiện, vì không nêu rõ số của bản diễn giải '1.1' là:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 238,
+    q: "Người phát hành L/C dự phòng có quyền từ chối thanh toán với lý do là người hưởng lợi đã xuất trình chứng từ hơn 1 lần là:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 239,
+    q: "Nên chọn cách ghi số tiền trong L/C như thế nào là tốt nhất đối với người xuất khẩu hàng rời như than, quặng...",
+    opts: [
+      "Thanh toán một số tiền vào khoảng...",
+      "Thanh toán một số tiền A với ± X%",
+      "Thanh toán một số tiền không quá là: ...."
+    ],
+    a: 0
+  },
+  {
+    id: 240,
+    q: "Theo UCP 600, ngân hàng phát hành chấp nhận B/L nào?",
+    opts: [
+      "a. Ocean B/L, seaway bill, shipped on board B/L, charter party B/L nếu L/C quy định",
+      "b. Short B/L, Ocean B/L, seaway bill, Blank B/L",
+      "c. Seaway Bill, Blank B/L, shipped on board B/L, charter party B/L nếu L/C quy định",
+      "d. Shipped on board B/L, short B/L, seaway bill, blank B/L"
+    ],
+    a: 0
+  },
+  {
+    id: 241,
+    q: "Một khi có những điều khoản quy định trong URC 522, 1995, ICC trái với luật của nước Việt Nam thì anh (hay chị) là người xuất khẩu áp dụng phương thức Collection sẽ áp dụng:",
+    opts: ["URC 522 1995 ICC", "Theo luật Việt Nam"],
+    a: 1
+  },
+  {
+    id: 242,
+    q: "Trong trường hợp nào, hoá đơn thương mại không đứng tên người xin mở L/C:",
+    opts: [
+      "a. Irrevocable L/C",
+      "b. Transferable L/C",
+      "c. Reciprocal L/C"
+    ],
+    a: 1
+  },
+  {
+    id: 243,
+    q: "Nếu chỉ thị nhờ thu không quy định rõ điều kiện nhờ thu thì Ngân hàng nhờ thu sẽ trao chứng từ cho người NK theo điều kiện nào?",
+    opts: ["D/P", "D/A", "D/TC"],
+    a: 0
+  },
+  {
+    id: 244,
+    q: "Ngân hàng xuất trình (Presenting Bank) có thể là ngân hàng nào?",
+    opts: [
+      "a. Phải báo trước cho ngân hàng đó",
+      "b. Phải trả chi phí bảo quản cho ngân hàng đó",
+      "c. Phải được sự đồng ý của ngân hàng đó"
+    ],
+    a: 2
+  },
+  {
+    id: 246,
+    q: "Người yêu cầu mở L/C phải hoàn trả tiền cho Ngân hàng phát hành trừ khi anh ta thấy rằng:",
+    opts: [
+      "a. Hàng hoá có khuyết tật",
+      "b. Hàng hoá trái với hợp đồng",
+      "c. Các chứng từ xuất trình không phù hợp với các điều kiện của L/C"
+    ],
+    a: 2
+  },
+  {
+    id: 247,
+    q: "Ngân hàng thông báo L/C mở bằng điện không có TEST:",
+    opts: [
+      "a. Từ chối thông báo L/C và báo ngay cho người hưởng lợi biết",
+      "b. Phải xác minh tính chân thật của bức điện, nếu ngân hàng muốn thông báo L/C đó",
+      "c. Có thể thông báo L/C mà không chịu trách nhiệm gì"
+    ],
+    a: 1
+  },
+  {
+    id: 248,
+    q: "Những chứng từ nào có thể do bên thứ ba cấp theo yêu cầu của L/C 'Third party documents acceptable':",
+    opts: ["Hối phiếu", "Hoá đơn", "C/O", "C/O và hóa đơn"],
+    a: 3
+  },
+  {
+    id: 249,
+    q: "Các chứng từ xuất trình có sai biệt so với L/C, trách nhiệm thuộc về ai?",
+    opts: [
+      "a. Thuộc người xin mở L/C nếu anh ta không từ chối chúng",
+      "b. Thuộc về người hưởng lợi",
+      "c. Thuộc về Ngân hàng chỉ định, nếu ngân hàng này đã thanh toán chúng có bảo lưu"
+    ],
+    a: 1
+  },
+  {
+    id: 250,
+    q: "Ngân hàng phát hành yêu cầu ngân hàng A xác nhận L/C và thông báo cho người hưởng lợi qua ngân hàng B. Ngân hàng B tiếp nhận chứng từ và gửi chúng trực tiếp đến ngân hàng phát hành:",
+    opts: [
+      "Ngân hàng phát hành có quyền từ chối chứng từ vì không do Ngân hàng xác nhận xuất trình",
+      "Ngân hàng phát hành phải xin uỷ quyền thanh toán từ Ngân hàng xác nhận",
+      "Ngân hàng phát hành phải thanh toán nếu chứng từ phù hợp"
+    ],
+    a: 2
+  },
+  {
+    id: 251,
+    q: "Nếu ngân hàng phát hành thấy rằng các chứng từ trên bề mặt không phù hợp với các điều khoản và điều kiện của L/C:",
+    opts: [
+      "Nó phải tiếp cận người xin mở L/C để xin bỏ qua các sai biệt",
+      "Nó có thể trả lại bộ chứng từ cho người xuất trình lưu ý anh ta tất cả các sai biệt",
+      "Nó phải chuyển chúng đến người xin mở L/C để họ định đoạt"
+    ],
+    a: 1
+  },
+  {
+    id: 252,
+    q: "Khi kiểm tra chứng từ Ngân hàng phát hành thông báo các sai biệt trong bộ chứng từ nhưng lại không có thể giữ chúng để chờ quyền định đoạt của người xuất trình, thì:",
+    opts: [
+      "Các sai biệt được coi là đã được bỏ qua, Ngân hàng phát hành mất quyền khiếu nại",
+      "Ngân hàng phát hành phải đợi người xin mở L/C đồng ý bỏ qua các sai biệt vì nó đã báo cho người xuất trình là bộ chứng từ không phù hợp",
+      "Ngân hàng phát hành phải giữ bộ chứng từ để chờ quyền định đoạt của người xin mở L/C"
+    ],
+    a: 0
+  },
+  {
+    id: 253,
+    q: "Có nhiều bộ B/L xuất trình theo một hối phiếu kỳ hạn '180 ngày kể từ ngày B/L', hỏi ngày nào được dùng để tính ngày đáo hạn của hối phiếu?",
+    opts: [
+      "Ngày của B/L đầu tiên",
+      "Ngày ghi chú 'on board' của B/L cuối cùng",
+      "Ngày phát hành của B/L 'on board' cuối cùng"
+    ],
+    a: 1
+  },
+  {
+    id: 254,
+    q: "Ngày đáo hạn hối phiếu '180 ngày sau ngày xuất trình' là ngày nào?",
+    opts: [
+      "a. 180 ngày sau ngày xuất trình chứng từ tại ngân hàng trả tiền",
+      "b. 180 ngày sau ngày xuất trình chứng từ tại ngân hàng trả tiền nếu chứng từ phù hợp với L/C",
+      "c. Trong trường hợp chứng từ không phù hợp, sau khi thương lượng, ngân hàng đồng ý thanh toán hối phiếu, ngày đáo hạn của hối phiếu là ngày sau ngày đồng ý thanh toán đó"
+    ],
+    a: 1
+  },
+  {
+    id: 255,
+    q: "Chứng từ bảo hiểm do Văn phòng của người môi giới bảo hiểm phát hành sẽ được ngân hàng chấp nhận, nếu như:",
+    opts: [
+      "Do Văn phòng của người môi giới bảo hiểm ký đối chứng (countersigned)",
+      "Do công ty bảo hiểm đã ký",
+      "Do đại lý của Người bảo hiểm đã ký"
+    ],
+    a: 1
+  },
+  {
+    id: 256,
+    q: "Ngân hàng chỉ chấp nhận chứng từ bảo hiểm thể hiện các rủi ro bảo hiểm có khoảng cách tối thiểu là:",
+    opts: [
+      "a. Từ kho cảng đi đến kho cảng đến",
+      "b. Door to door",
+      "c. Từ địa điểm giao hàng tại nơi đi đến địa điểm dỡ hàng tại nơi đến quy định trong L/C",
+      "d. Từ nơi nhận hàng để gửi đi đến nơi hàng đến cuối cùng quy định trong L/C"
+    ],
+    a: 2
+  },
+  {
+    id: 257,
+    q: "Số tiền L/C là 100.000 đô la Mĩ. Một hoá đơn ghi số tiền 105.000 đô la Mĩ được xuất trình, giao hàng một lần:",
+    opts: [
+      "Ngân hàng chỉ định có thể chấp nhận hoá đơn đó và chỉ trả 100.000 đô la Mĩ",
+      "Ngân hàng chỉ định có thể từ chối hoá đơn đó vì đã vượt quá số tiền L/C",
+      "Ngân hàng chỉ định có thể chấp nhận hoá đơn đó với điều kiện số hàng trị giá 5.000 đô la Mĩ cũng đã được gửi"
+    ],
+    a: 1
+  },
+  {
+    id: 258,
+    q: "Nếu một thư tín dụng chuyển nhượng là loại thư tín dụng chiết khấu tự do, thì:",
+    opts: [
+      "a. Các ngân hàng đều có thể trở thành ngân hàng chuyển nhượng",
+      "b. Chỉ có ngân hàng được uỷ nhiệm trong L/C mới có thể trở thành ngân hàng chuyển nhượng",
+      "c. Chỉ có ngân hàng của người hưởng lợi thứ hai mới là ngân hàng chuyển nhượng"
+    ],
+    a: 1
+  },
+  {
+    id: 259,
+    q: "A là người hưởng lợi một L/C chuyển nhượng trong L/C quy định không cho phép giao hàng từng phần, vậy:",
+    opts: [
+      "A có thể chuyển nhượng cho cả B và C",
+      "A có thể chuyển nhượng cho B và B có thể tái chuyển nhượng cho A",
+      "A có thể chuyển nhượng cho B và B có thể chuyển nhượng cho C"
+    ],
+    a: 1
+  },
+  {
+    id: 260,
+    q: "L/C quy định 'Available with bank A by negotiation' và cho phép TTR. Chứng từ xuất trình tới ngân hàng chiết khấu A và chứng từ hoàn toàn phù hợp L/C. Ngân hàng A có được đòi tiền bằng điện Issuing bank và Issuing bank có phải trả tiền bằng điện hay là phải chờ nhận được chứng từ?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 261,
+    q: "Một B/L có 3 chỗ sửa (Corrections) trên mặt trước B/L (on the face of the document). Phía sau B/L có ghi chú như sau: 'This is authentication for all corrections made on the face of this B/L' và Agent of Carrier đã ký tên và đóng dấu (Correction stamp). Ngân hàng phát hành có chấp nhận B/L này không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 262,
+    q: "Công ty A nhận được một L/C với điều kiện đặc biệt ghi như sau: 'FIATA B/L not acceptable'. Công ty A xuất trình một Freight Forwarder Bill of Lading. Ngân hàng phát hành có chấp nhận B/L này không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 263,
+    q: "Một L/C dự phòng tham chiếu cả UCP600, 2007 ICC và ISP 590 1998 ICC thì áp dụng quy tắc nào?",
+    opts: [
+      "a. Chỉ áp dụng quy tắc UCP600, 2007 ICC",
+      "b. ISP 590 1998 ICC thay thế các điều khoản xung đột trong bất cứ các quy tắc thực hành nào được dẫn chiếu trong L/C dự phòng"
+    ],
+    a: 1
+  },
+  {
+    id: 264,
+    q: "Người yêu cầu mở L/C dự phòng phải hoàn trả tiền cho người phát hành trừ khi anh ta thấy rằng:",
+    opts: [
+      "a. Hàng hoá có khuyết tật",
+      "b. Hàng hoá trái với hợp đồng",
+      "c. Các chứng từ xuất trình không phù hợp với các điều kiện của L/C dự phòng"
+    ],
+    a: 2
+  },
+  {
+    id: 265,
+    q: "L/C hết hạn vào thứ 7 (ngày ngân hàng nghỉ). Bộ chứng từ được xuất trình đến ngân hàng chỉ định vào ngày thứ hai kế tiếp:",
+    opts: [
+      "Ngân hàng chỉ định ghi ngày trên phong bao đựng chứng từ là thứ sáu, trước ngày hết hạn",
+      "Ngân hàng chỉ định có thể ghi ngày trên phong bao là thứ hai vì ngân hàng phát hành biết rõ nó không làm việc vào thứ bảy",
+      "Ngân hàng chỉ định phải đưa ra bản công bố rằng bộ chứng từ được xuất trình trong thời hạn hiệu lực được gia hạn theo đúng điều 29 của UCP600, 2007 ICC"
+    ],
+    a: 2
+  },
+  {
+    id: 266,
+    q: "Khi chứng từ bị từ chối thanh toán, ngân hàng thu phải có trách nhiệm:",
+    opts: [
+      "a. Trả ngay các chứng từ bị từ chối thanh toán cho ngân hàng chuyển",
+      "b. Thông báo ngay những lý do từ chối thanh toán cho ngân hàng chuyển chứng từ",
+      "c. Trong vòng 60 ngày kể từ ngày gửi thông báo mà không nhận được ý kiến của ngân hàng chuyển giải quyết số phận của chứng từ, thì ngân hàng thu sẽ trả lại chứng từ cho ngân hàng chuyển mà không chịu trách nhiệm gì thêm"
+    ],
+    a: 2
+  },
+  {
+    id: 267,
+    q: "Khi nào thì việc đề nghị sửa đổi L/C của ngân hàng phát hành có hiệu lực?",
+    opts: [
+      "a. Nếu người hưởng lợi không thông báo từ chối sửa đổi",
+      "b. Ngân hàng phát hành có bằng chứng là người hưởng lợi L/C đã nhận được đề nghị sửa đổi",
+      "c. Ngay sau khi ngân hàng trả tiền nhận được các chứng từ xuất trình phù hợp với L/C sửa đổi"
+    ],
+    a: 2
+  },
+  {
+    id: 268,
+    q: "Theo UCP 600, ngày nào để tính ngày đáo hạn của hối phiếu, nếu trên B/L đó có ghi chú 3 ngày bốc hàng:",
+    opts: [
+      "'Clean shipped on board' 21/09/2007",
+      "'Clean shipped on board' 22/09/2007",
+      "'Clean shipped on board' 26/09/2007"
+    ],
+    a: 2
+  },
+  {
+    id: 269,
+    q: "Người nào có trách nhiệm thứ nhất (Primary Liability) trong thanh toán bằng L/C dự phòng:",
+    opts: [
+      "a. Người phát hành",
+      "b. Người yêu cầu",
+      "c. Người xác nhận L/C dự phòng"
+    ],
+    a: 1
+  },
+  {
+    id: 270,
+    q: "Nếu ngân hàng thu nhận được số lượng và số loại chứng từ nhiều hơn và/hoặc không có liệt kê trong bảng kê khai chứng từ thì:",
+    opts: [
+      "Ngân hàng thu phải trả lại cho ngân hàng chuyển",
+      "Ngân hàng thu chỉ xuất trình những chứng từ quy định trong bảng kê khai chứng từ",
+      "Ngân hàng thu cứ thế xuất trình để đòi tiền người trả tiền"
+    ],
+    a: 2
+  },
+  {
+    id: 271,
+    q: "Ngân hàng phát hành:",
+    opts: [
+      "Có thể huỷ bỏ sửa đổi của mình nếu như người hưởng lợi vẫn chưa chấp nhận sửa đổi",
+      "Có thể thay đổi sửa đổi trước khi người hưởng lợi chấp nhận",
+      "Bị ràng buộc không thể huỷ ngang vào sửa đổi ngay cả khi người hưởng lợi chưa chấp nhận"
+    ],
+    a: 2
+  },
+  {
+    id: 272,
+    q: "Nếu chứng từ không quy định trong L/C được xuất trình, ngân hàng chiết khấu:",
+    opts: [
+      "a. Phải trả lại cho người xuất trình",
+      "b. Phải chuyển chúng cho ngân hàng phát hành mà không chịu trách nhiệm gì",
+      "c. Có thể chuyển chúng cho ngân hàng phát hành mà không cam kết gì nếu người hưởng lợi yêu cầu"
+    ],
+    a: 2
+  },
+  {
+    id: 273,
+    q: "Cơ sở để quyết định chứng từ thể hiện trên bề mặt của chúng tạo thành một xuất trình phù hợp là:",
+    opts: [
+      "a. Các chứng từ là chân thực và không giả mạo",
+      "b. Các chứng từ phù hợp với các quy định trong L/C, UCP 600, 2007 ICC và ISBP 681",
+      "c. Chỉ mặt trước chứ không phải mặt sau của chứng từ phù hợp với điều kiện của L/C"
+    ],
+    a: 1
+  },
+  {
+    id: 274,
+    q: "L/C yêu cầu xuất trình 'Multimodal transport document'. Ngân hàng có thể từ chối tiếp nhận:",
+    opts: [
+      "a. Ocean Bill of Lading",
+      "b. Charter party Bill of Lading",
+      "c. Combined transport document",
+      "d. Combined Bill of Lading"
+    ],
+    a: 1
+  },
+  {
+    id: 275,
+    q: "ISP 590, 1998, ICC áp dụng cho:",
+    opts: [
+      "a. L/C thương mại",
+      "b. L/C dự phòng thực hiện",
+      "c. L/C dự phòng thương mại",
+      "d. Cả b và c"
+    ],
+    a: 3
+  },
+{
+    id: 276,
+    q: "Là người xuất khẩu, ta nên chọn loại tiền nào?",
+    opts: [
+      "a. Ngoại tệ tự do chuyển đổi",
+      "b. Ngoại tệ chuyển nhượng",
+      "c. Ngoại tệ Clearing"
+    ],
+    a: 0
+  },
+  {
+    id: 277,
+    q: "Khi ký hợp đồng xuất khẩu, ta nên chọn tiền tệ nào làm tiền tính toán trong hợp đồng:",
+    opts: [
+      "a. Free convertible currency",
+      "b. Eurodollar",
+      "c. SDR"
+    ],
+    a: 0
+  },
+  {
+    id: 278,
+    q: "Trong điều kiện dự đoán đồng tiền thanh toán trong hợp đồng xuất khẩu có chiều hướng giảm giá vào thời điểm thu tiền về, người xuất khẩu nên áp dụng biện pháp gì là hiệu quả nhất hiện nay?",
+    opts: [
+      "Đưa điều khoản đảm bảo hối đoái vào hợp đồng lúc ký hợp đồng",
+      "Ký hợp đồng bán ngoại tệ đó trên thị trường hối đoái giao sau",
+      "Ký hợp đồng nhập khẩu thanh toán bằng đồng tiền đó vào thời điểm thu được tiền về"
+    ],
+    a: 1
+  },
+  {
+    id: 279,
+    q: "UCP 600 sẽ được áp dụng với điều kiện:",
+    opts: [
+      "Nội dung của tín dụng chỉ ra một cách rõ ràng là có dẫn chiếu đến các quy tắc này",
+      "Các quy tắc này ràng buộc tất cả các bên, trừ khi tín dụng loại trừ hoặc sửa đổi một cách rõ ràng",
+      "Cả a và b"
+    ],
+    a: 2
+  },
+  {
+    id: 280,
+    q: "Người thụ hưởng bắt buộc phải thông báo chấp nhận hay từ chối sửa đổi sau khi nhận được sửa đổi từ ngân hàng phát hành là:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 281,
+    q: "Thoả thuận hoàn trả tiền giữa các ngân hàng:",
+    opts: [
+      "a. Áp dụng URR hiện hành",
+      "b. Áp dụng UCP600",
+      "c. Hoặc a hoặc b"
+    ],
+    a: 2
+  },
+  {
+    id: 282,
+    q: "Uỷ quyền hoàn trả giữa các ngân hàng theo thư tín dụng sẽ không lệ thuộc vào ngày hết hạn của tín dụng là:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 283,
+    q: "Các chi phí của ngân hàng hoàn trả sẽ do:",
+    opts: [
+      "a. ngân hàng phát hành chịu",
+      "b. người thụ hưởng chịu",
+      "c. Người yêu cầu mở thư tín dụng chịu"
+    ],
+    a: 0
+  },
+  {
+    id: 284,
+    q: "Thời hạn xuất trình chứng từ vận tải là:",
+    opts: [
+      "21 ngày dương lịch (Calendar days) sau ngày giao hàng quy định trong UCP600",
+      "21 ngày làm việc (Working days) sau ngày giao hàng quy định trong UCP600",
+      "21 ngày ngân hàng (Banking days) sau ngày giao hàng quy định trong UCP600"
+    ],
+    a: 0
+  },
+  {
+    id: 285,
+    q: "Khi một ngân hàng phát hành quyết định rằng chứng từ xuất trình phù hợp, thì nó phải:",
+    opts: [
+      "a. Tiếp nhận chứng từ",
+      "b. Thanh toán"
+    ],
+    a: 1
+  },
+  {
+    id: 286,
+    q: "Khi một ngân hàng xác nhận quyết định rằng chứng từ xuất trình phù hợp, thì nó phải:",
+    opts: [
+      "a. thanh toán và chuyển giao các chứng từ tới ngân hàng phát hành",
+      "b. thương lượng thanh toán và chuyển giao các chứng từ tới ngân hàng phát hành",
+      "c. thanh toán hoặc thương lượng thanh toán và chuyển giao các chứng từ tới ngân hàng phát hành"
+    ],
+    a: 2
+  },
+  {
+    id: 287,
+    q: "Khi một ngân hàng chỉ định quyết định rằng chứng từ xuất trình phù hợp thì nó:",
+    opts: [
+      "a. Có thể thanh toán hoặc thương lượng thanh toán",
+      "b. Phải chuyển giao các chứng từ đến ngân hàng xác nhận hoặc ngân hàng phát hành",
+      "c. Phải thanh toán hoặc thương lượng thanh toán"
+    ],
+    a: 1
+  },
+  {
+    id: 288,
+    q: "Trừ khi có sự ghi chú rõ ràng trong thư tín dụng, mỗi chứng từ quy định trong tín dụng phải được xuất trình:",
+    opts: [
+      "Ít nhất một bản gốc",
+      "Tất cả các bản gốc",
+      "Một bản gốc, các bản còn lại là bản sao"
+    ],
+    a: 0
+  },
+  {
+    id: 289,
+    q: "Nếu tín dụng yêu cầu xuất trình các bản sao của chứng từ, thì xuất trình:",
+    opts: [
+      "a. Các bản sao",
+      "b. ít nhất một bản gốc",
+      "c. hoặc là bản gốc hoặc là bản sao đều được phép"
+    ],
+    a: 2
+  },
+  {
+    id: 290,
+    q: "Ngày làm việc ngân hàng là ngày mà:",
+    opts: [
+      "vào ngày đó ngân hàng thường xuyên mở cửa",
+      "vào ngày đó ngân hàng thường xuyên mở cửa tại nơi mà ở nơi đó hoạt động có liên quan đến các quy tắc này được thực hiện",
+      "Vào ngày đó, bộ phận TTQT của ngân hàng thường xuyên mở cửa"
+    ],
+    a: 1
+  },
+  {
+    id: 291,
+    q: "Một tín dụng quy định nó có giá trị thanh toán tại ngân hàng chỉ định thì có giá trị thanh toán:",
+    opts: [
+      "a. tại ngân hàng chỉ định",
+      "b. tại ngân hàng phát hành",
+      "c. Có thể chọn ngân hàng chỉ định hoặc ngân hàng phát hành để thanh toán"
+    ],
+    a: 2
+  },
+  {
+    id: 292,
+    q: "Sự cam kết của ngân hàng phát hành hoàn trả tiền cho một ngân hàng chỉ định là độc lập với sự cam kết của ngân hàng phát hành đối với người thụ hưởng.",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 293,
+    q: "Theo UCP600, ngân hàng thông báo, khi tiến hành thông báo tín dụng hoặc sửa đổi:",
+    opts: [
+      "a. Phải kiểm tra tính chân thật bề ngoài của thư tín dụng hoặc sửa đổi với một sự cẩn thận hợp lý",
+      "b. Phải hiểu rằng tự nó đã thoả mãn về tính chân thật bề ngoài của tín dụng hoặc của sửa đổi"
+    ],
+    a: 1
+  },
+  {
+    id: 294,
+    q: "Một ngân hàng thông báo có thể sử dụng các dịch vụ của các ngân hàng khác ('ngân hàng thông báo thứ hai') để thông báo tín dụng và bất cứ sửa đổi nào cho người thụ hưởng.",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 295,
+    q: "Một ngân hàng sử dụng dịch vụ của một ngân hàng thông báo hoặc ngân hàng thông báo thứ hai để thông báo tín dụng thì:",
+    opts: [
+      "cũng phải sử dụng ngân hàng đó thông báo bất cứ sự sửa đổi nào của tín dụng",
+      "Có thể sử dụng ngân hàng khác để thông báo bất cứ sự sửa đổi nào của tín dụng"
+    ],
+    a: 0
+  },
+  {
+    id: 296,
+    q: "Ngân hàng phát hành bị ràng buộc không thể huỷ bỏ vào các sửa đổi kể từ lúc:",
+    opts: [
+      "a. Ngân hàng phát hành sửa đổi",
+      "b. Người hưởng lợi chấp nhận sửa đổi",
+      "c. Người hưởng lợi xuất trình các chứng từ phù hợp với sửa đổi"
+    ],
+    a: 0
+  },
+  {
+    id: 297,
+    q: "Theo UCP600, Tín dụng sẽ coi là được chấp nhận sửa đổi đối với người thụ hưởng từ lúc:",
+    opts: [
+      "a. Ngân hàng phát hành sửa đổi",
+      "b. Người thụ hưởng truyền đạt chấp nhận sửa đổi của mình đến ngân hàng đã thông báo sửa đổi đó"
+    ],
+    a: 1
+  },
+  {
+    id: 298,
+    q: "Ngân hàng xác nhận vẫn phải thanh toán các chứng từ phù hợp được xuất trình đến ngân hàng sau ngày L/C xác nhận hết hạn, nếu Ngân hàng chỉ định gửi văn bản xác nhận rằng chứng từ đã được xuất trình đến ngân hàng này trong thời hạn hiệu lực của L/C:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 299,
+    q: "Nếu L/C quy định số lượng hàng gồm 10 ô tô và 5 máy kéo, không cho phép giao hàng từng phần, ngân hàng sẽ chấp nhận hoá đơn ghi số lượng nào:",
+    opts: [
+      "10 ô tô và 4 máy kéo",
+      "10 ô tô và 5 máy kéo",
+      "4 máy kéo",
+      "Cả 3 phương án trên"
+    ],
+    a: 1
+  },
+  {
+    id: 300,
+    q: "Một L/C có thể bỏ qua mục quy định ngày giao hàng chậm nhất:",
+    opts: ["a. Có", "b. Không"],
+    a: 1
+  },
+  {
+    id: 301,
+    q: "Theo UCP 600, 2007, các từ 'Ngay lập tức' hay 'Càng nhanh càng tốt' có nghĩa là:",
+    opts: [
+      "a. 3 ngày",
+      "b. 7 ngày làm việc",
+      "c. Sẽ bị các ngân hàng bỏ qua"
+    ],
+    a: 2
+  },
+  {
+    id: 302,
+    q: "C/O có thể thể hiện người gửi hàng hoặc người xuất khẩu là một người khác với người hưởng lợi L/C hoặc người gửi hàng ghi trong chứng từ vận tải:",
+    opts: ["Có thể", "Không thể"],
+    a: 0
+  },
+  {
+    id: 303,
+    q: "Một L/C có thể chuyển nhượng ghi 'Có thể thương lượng thanh toán tại quầy ngân hàng người hưởng lợi', người hưởng lợi đầu tiên yêu cầu ngân hàng chuyển nhượng chuyển nơi thanh toán tới nước của người hưởng lợi thứ hai. Ngân hàng có thể làm được như vậy không?",
+    opts: ["a. Có", "b. Không"],
+    a: 0
+  },
+  {
+    id: 304,
+    q: "Một L/C chỉ có thể chuyển nhượng được nếu:",
+    opts: [
+      "a. Nó ghi rõ rằng nó có thể chia nhỏ",
+      "b. Nó được xác nhận và ngân hàng xác nhận cho phép chuyển nhượng",
+      "c. Có quy định rõ ràng là: 'có thể chuyển nhượng'"
+    ],
+    a: 2
+  },
+  {
+    id: 305,
+    q: "Chứng từ nào không thay thế được trong thanh toán bằng L/C chuyển nhượng?",
+    opts: [
+      "a. Hoá đơn",
+      "b. Giấy chứng nhận của người hưởng lợi",
+      "c. Hối phiếu"
+    ],
+    a: 1
+  },
+  {
+    id: 306,
+    q: "Ngân hàng được uỷ nhiệm trả tiền trong L/C chuyển nhượng có thể từ chối chuyển nhượng L/C chuyển nhượng được không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 307,
+    q: "Theo UCP 600, 2007, một Transferable Letter of Credit là:",
+    opts: [
+      "a. Irrevocable transferable Letter of Credit",
+      "b. Revocable transferable letter of Credit"
+    ],
+    a: 0
+  },
+  {
+    id: 308,
+    q: "Người thụ hưởng xuất trình một BL có 3 trang tất cả. Trên đầu của trang 2 ghi 'Second page of B/L No. 1234' và trên đầu của trang 3 có ghi 'Attachment to B/L number 1234'. Người chuyên chở ký trên trang thứ 2. Ngân hàng phát hành có chấp nhận B/L này không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 309,
+    q: "Một L/C yêu cầu tất cả các chứng từ phải được xuất trình bằng phương tiện điện tử, liệu L/C đó chỉ tham chiếu eUCP 1.1 2007 ICC, có nghĩa là không tham chiếu UCP 600, 2007?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 310,
+    q: "Khi các điều khoản của UCP 600, 2007 & eUCP 1.1, 2007 cùng điều chỉnh một vấn đề mà có sự khác nhau thì áp dụng như thế nào?",
+    opts: [
+      "Chỉ áp dụng UCP 600, 2007",
+      "Chỉ áp dụng eUCP 1.1",
+      "Chỉ áp dụng eUCP 1.1 ở nội dung khác biệt với nội dung của UCP 600, 2007"
+    ],
+    a: 2
+  },
+  {
+    id: 311,
+    q: "Thời gian hợp lý để gửi thông báo từ chối chứng từ qui định trong eUCP 1.1, 2007 CÓ:",
+    opts: [
+      "a. Ngắn hơn qui định trong UCP 600, 2007",
+      "b. Dài hơn qui định trong UCP 600, 2007",
+      "c. Bằng thời gian qui định trong UCP 600, 2007"
+    ],
+    a: 2
+  },
+  {
+    id: 312,
+    q: "Sau khi gửi thông báo từ chối chứng từ điện tử, NH phát hành L/C có nghĩa vụ trả lại các chứng từ điện tử mà mình từ chối:",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 313,
+    q: "Ngân hàng phát hành L/C có tham chiếu eUCP 1.1, 2007 ICC đã từ chối nhận chứng từ điện tử:",
+    opts: [
+      "a. Kiểm tra chữ ký không thể nhận dạng được người gửi",
+      "b. Hình thức chứng từ không phù hợp với quy định của L/C",
+      "c. Không phải là chứng từ văn bản",
+      "d. Cả 2 phương án a và b"
+    ],
+    a: 3
+  },
+  {
+    id: 314,
+    q: "Một L/C ghi tham chiếu eUCP1.1, 2007 quy định xuất trình chứng từ gồm chứng từ văn bản và chứng từ điện tử, hỏi loại chứng từ nào được quyền xuất trình chứng từ thay thế, bổ sung:",
+    opts: ["Chứng từ văn bản", "Chứng từ điện tử", "Cả hai"],
+    a: 1
+  },
+  {
+    id: 315,
+    q: "NH phát hành L/C tham chiếu eUCP 1.1, 2007 nhận được hoá đơn điện tử nhưng không thể xác nhận được tính chân thật bề ngoài của hoá đơn và yêu cầu xuất trình lại. Hỏi NH có quyền từ chối hoá đơn điện tử xuất trình lần thứ hai, nếu xuất trình sau thời hạn xuất trình quy định trong L/C?",
+    opts: ["Có thể", "Không thể"],
+    a: 0
+  },
+  {
+    id: 316,
+    q: "Trong trường hợp nào NH được chỉ định xuất trình chứng từ điện tử được phép chuyển chứng từ đi để đòi tiền NH phát hành?",
+    opts: [
+      "Tính chân thật bề ngoài của chứng từ đã được kiểm tra một cách chắc chắn",
+      "Nhận chứng từ như thế nào thì chuyển chứng từ như thế ấy"
+    ],
+    a: 0
+  },
+  {
+    id: 317,
+    q: "Theo eUCP 1.1, 2007, khi từ chối chứng từ, loại chứng từ nào phải hoàn lại cho người xuất trình:",
+    opts: [
+      "a. Chứng từ điện tử",
+      "b. Chứng từ văn bản",
+      "c. Cả hai loại chứng từ"
+    ],
+    a: 1
+  },
+  {
+    id: 318,
+    q: "Ngày nào là ngày giao hàng ghi trên chứng từ vận tải điện tử:",
+    opts: [
+      "a. Nếu chứng từ vận tải không ghi rõ và cụ thể ngày giao hàng, thì ngày gửi chứng từ vận tải điện tử bởi người phát hành",
+      "b. Ngày phát hành chứng từ vận tải điện tử"
+    ],
+    a: 1
+  },
+  {
+    id: 319,
+    q: "Nếu một L/C tham chiếu eUCP 1.1, 2007 yêu cầu xuất trình 1 bản gốc và 2 bản sao C/O, nhưng chỉ có 1 bản gốc C/O xuất trình, thì NH có coi là xuất trình chứng từ phù hợp với L/C:",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 320,
+    q: "Có thể sửa đổi chứng từ điện tử sau khi đã xuất trình?",
+    opts: ["a. Có thể", "b. Không thể"],
+    a: 1
+  },
+{
+    id: 321,
+    q: "Trong phương tiện thanh toán nhờ thu phiếu trơn, người xuất khẩu có uỷ thác cho ngân hàng khống chế chứng từ gửi hàng đối với người nhập khẩu hay không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 322,
+    q: "NH phát hành có quyền từ chối chứng từ điện tử bị yêu cầu xuất trình lại, nếu chứng từ đó không được xuất trình trong vòng:",
+    opts: [
+      "21 ngày",
+      "30 ngày kể từ ngày yêu cầu xuất trình lại",
+      "30 ngày niên lịch kể từ ngày yêu cầu xuất trình lại",
+      "30 ngày làm việc kể từ ngày yêu cầu xuất trình lại"
+    ],
+    a: 2
+  },
+  {
+    id: 323,
+    q: "Những tập quán quốc tế nào có thể áp dụng trong thanh toán bằng L/C dự phòng:",
+    opts: [
+      "a. UCP 600, 2007 ICC",
+      "b. URC 522 1995 ICC",
+      "c. ISP 590 1998 ICC",
+      "d. Cả a và c"
+    ],
+    a: 3
+  },
+  {
+    id: 324,
+    q: "Ai có trách nhiệm thông báo sửa đổi L/C dự phòng:",
+    opts: [
+      "a. NH thông báo L/C dự phòng đó",
+      "b. Bất cứ NH nào khác do người hưởng lợi chỉ định"
+    ],
+    a: 0
+  },
+  {
+    id: 325,
+    q: "Người hưởng lợi L/C dự phòng ký phát các chứng từ xuất trình bằng những ngôn ngữ:",
+    opts: [
+      "a. Bất cứ ngôn ngữ nào mà người hưởng lợi cảm thấy thuận lợi",
+      "b. Chỉ có thể bằng ngôn ngữ của L/C dự phòng, nếu L/C không quy định khác"
+    ],
+    a: 1
+  },
+  {
+    id: 326,
+    q: "Trong điều kiện hiện nay, các đồng tiền nào được tự do đổi ra vàng:",
+    opts: [
+      "a. USD",
+      "b. GBP",
+      "c. EUR",
+      "d. Không có phương án nào đúng"
+    ],
+    a: 3
+  },
+  {
+    id: 327,
+    q: "Có thể đảm bảo hối đoái dựa vào hàm lượng vàng của tiền tệ trong thời đại ngày nay:",
+    opts: ["a. Có thể", "b. Không thể"],
+    a: 1
+  },
+  {
+    id: 328,
+    q: "Các điều kiện cơ sở giao hàng nào có thể áp dụng trong thanh toán trả tiền ngay khi người xuất khẩu hoàn thành nghĩa vụ giao hàng không trên phương tiện vận tải:",
+    opts: [
+      "EXW và DAF",
+      "CIF và FOB",
+      "FAS và FCA",
+      "Cả a và c"
+    ],
+    a: 3
+  },
+  {
+    id: 329,
+    q: "Bill of lading trong bộ chứng từ thanh toán nhờ thu D/A và D/P là loại:",
+    opts: [
+      "a. B/L đích danh (Name Bill of lading)",
+      "b. B/L theo lệnh (To order Bill of lading)"
+    ],
+    a: 1
+  },
+  {
+    id: 330,
+    q: "Ngân hàng phát hành trả tiền cho người hưởng lợi L/C với điều kiện là:",
+    opts: [
+      "a. Bộ chứng từ gửi hàng phù hợp với hợp đồng",
+      "b. Bộ chứng từ gửi hàng phù hợp với L/C",
+      "c. Hàng hoá nhận tại cảng đến phù hợp với L/C",
+      "d. Cả a và c"
+    ],
+    a: 1
+  },
+  {
+    id: 331,
+    q: "Trong buôn bán thông qua trung gian, loại L/C nào thường được sử dụng:",
+    opts: [
+      "a. Reciprocal L/C + Revolving L/C",
+      "b. Transferable L/C + Back to back L/C",
+      "c. Revolving L/C + Back to back L/C"
+    ],
+    a: 1
+  },
+  {
+    id: 332,
+    q: "Cần phải quy định trên L/C loại nào điều khoản: 'Third party documents are acceptable'?",
+    opts: [
+      "a. Revolving L/C",
+      "b. Back to back L/C",
+      "c. 'Red clause' L/C",
+      "d. Cả 3 phương án trên"
+    ],
+    a: 1
+  },
+  {
+    id: 333,
+    q: "Đối với B/L 'Received for shipment', ngày phát hành B/L có được coi là ngày giao hàng không?",
+    opts: ["a. Có", "b. Không"],
+    a: 1
+  },
+  {
+    id: 334,
+    q: "Đối với B/L Shipped 'on board', ngày phát hành B/L có được coi là ngày giao hàng không?",
+    opts: ["a. Có", "b. Không"],
+    a: 0
+  },
+  {
+    id: 335,
+    q: "Người nhập khẩu ứng trước tiền cho người xuất khẩu thường yêu cầu ngân hàng phát hành loại L/C nào:",
+    opts: [
+      "Stand By L/C",
+      "Reciprocal L/C",
+      "'Red clause' L/C",
+      "Back to back L/C"
+    ],
+    a: 2
+  },
+  {
+    id: 336,
+    q: "Nhóm phương thức thanh toán nào sau đây mà việc thanh toán dựa vào chứng từ gửi hàng:",
+    opts: [
+      "a. Remittance, Documentary collection và Letter of guarantee",
+      "b. Open account, Letter of guarantee, Documentary credits",
+      "c. Documentary collection, Documentary credits, Authority to purchase",
+      "d. Letter of guarantee, Open account, Remittance"
+    ],
+    a: 2
+  },
+  {
+    id: 337,
+    q: "Trong phương thức thanh toán tín dụng chứng từ, ngân hàng thường yêu cầu người xuất khẩu lập B/L theo lệnh của ai:",
+    opts: [
+      "Của người gửi hàng",
+      "Của người yêu cầu xin mở L/C",
+      "Của ngân hàng thông báo",
+      "Của ngân hàng phát hành"
+    ],
+    a: 3
+  },
+  {
+    id: 338,
+    q: "Theo URC 522, 1995 ICC, những loại chứng từ nào được coi là chứng từ tài chính trong phương thức thanh toán nhờ thu:",
+    opts: [
+      "Invoice, Bill of lading, C/O",
+      "Bill of exchange, Cheque",
+      "a và c",
+      "Bill of lading, Trust receipt, Insurance policy, C/O"
+    ],
+    a: 1
+  },
+  {
+    id: 339,
+    q: "URC 522, 1995 ICC, những loại nào được coi là chứng từ thương mại trong phương thức nhờ thu:",
+    opts: [
+      "a. Invoice, Bill of lading, Insurance policy, C/O",
+      "b. Trust receipt, Bill of exchange, Cheque",
+      "c. Bill of Exchange, Invoice, B/L",
+      "d. Không có phương án nào đúng"
+    ],
+    a: 0
+  },
+  {
+    id: 340,
+    q: "Phương thức thanh toán Open Account thường được áp dụng trong những trường hợp nào:",
+    opts: [
+      "a. Thanh toán hàng xuất khẩu thông thường",
+      "b. Thanh toán trong hợp đồng hàng đổi hàng",
+      "c. Người nhập khẩu mua hàng thường xuyên, định kỳ",
+      "d. Tất cả các phương án trên"
+    ],
+    a: 2
+  },
+  {
+    id: 341,
+    q: "Trong phương thức thanh toán Documentary Credits, người hưởng lợi L/C ký phát hối phiếu đòi tiền ai:",
+    opts: [
+      "Ngân hàng thông báo",
+      "Người xin mở L/C",
+      "Ngân hàng phát hành L/C",
+      "Người hưởng lợi"
+    ],
+    a: 2
+  },
+  {
+    id: 342,
+    q: "URC522 quy định những chứng từ nào không phải là chứng từ thương mại:",
+    opts: [
+      "a. Invoice",
+      "b. Certificate of origin",
+      "c. Bill of exchange",
+      "d. Bill of Lading"
+    ],
+    a: 2
+  },
+  {
+    id: 343,
+    q: "Ai phải chấp nhận trả tiền hối phiếu trả tiền sau trong phương thức thanh toán Documentary Credits:",
+    opts: [
+      "a. Ngân hàng thông báo",
+      "b. Người xin mở L/C",
+      "c. Ngân hàng phát hành L/C",
+      "d. Người hưởng lợi"
+    ],
+    a: 2
+  },
+  {
+    id: 344,
+    q: "Ai phải chấp nhận trả tiền hối phiếu trả sau trong phương thức Collection:",
+    opts: [
+      "a. Ngân hàng Presenting",
+      "b. Ngân hàng Collecting",
+      "c. Người nhập khẩu",
+      "d. Người xuất khẩu"
+    ],
+    a: 2
+  },
+  {
+    id: 345,
+    q: "Theo URC522, ngân hàng nhờ thu (Collection Bank) có thể từ chối sự ủy thác nhờ thu của ngân hàng khác mà không cần thông báo lại cho họ về sự từ chối đó:",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 346,
+    q: "Trong phương thức nhờ thu phiếu trơn (Clean collection), người xuất khẩu phải xuất trình những chứng từ nào:",
+    opts: [
+      "Bill of Lading",
+      "AWB",
+      "Invoice",
+      "Bill of Exchange"
+    ],
+    a: 3
+  },
+  {
+    id: 347,
+    q: "Có phải UCP 600, 2007 là văn bản pháp lý duy nhất để dẫn chiếu vào L/C:",
+    opts: ["a. Có", "b. Không"],
+    a: 1
+  },
+  {
+    id: 348,
+    q: "Nếu trong L/C không chỉ rõ áp dụng UCP nào thì:",
+    opts: [
+      "a. L/C tự động áp dụng UCP 600",
+      "b. L/C áp dụng UCP 500",
+      "c. L/C không áp dụng UCP nào cả"
+    ],
+    a: 2
+  },
+  {
+    id: 349,
+    q: "Một L/C có dẫn chiếu áp dụng UCP 600, 2007 ICC mà không nói đến ISBP 681 thì:",
+    opts: [
+      "a. Không áp dụng ISBP 681",
+      "b. Đương nhiên áp dụng ISBP 681"
+    ],
+    a: 1
+  },
+  {
+    id: 350,
+    q: "Một L/C dẫn chiếu áp dụng eUCP1.1, 2007 mà không dẫn chiếu UCP 600, 2007 ICC và ISBP 681:",
+    opts: [
+      "a. Chỉ áp dụng eUCP 1.1, 2007",
+      "b. Đương nhiên áp dụng cả UCP 600, 2007 ICC, ISBP 681"
+    ],
+    a: 1
+  },
+  {
+    id: 351,
+    q: "Những tổn thất phát sinh ra từ những điều mơ hồ ghi trong đơn xin phát hành L/C hoặc sửa đổi L/C sẽ do ai gánh chịu:",
+    opts: [
+      "Ngân hàng phát hành L/C",
+      "Người yêu cầu phát hành L/C",
+      "Người hưởng lợi"
+    ],
+    a: 1
+  },
+  {
+    id: 352,
+    q: "Người hưởng lợi đã chấp nhận một L/C có quy định hoá đơn thương mại phải có xác nhận của người yêu cầu mở L/C. Ngân hàng trả tiền đã từ chối thanh toán vì hoá đơn không có xác nhận. Rủi ro này do ai gánh chịu:",
+    opts: [
+      "Người yêu cầu mở L/C vì không xác nhận kịp thời",
+      "Người hưởng lợi L/C",
+      "Ngân hàng phát hành"
+    ],
+    a: 1
+  },
+  {
+    id: 353,
+    q: "Người trả tiền hối phiếu thương mại trong phương thức nhờ thu là:",
+    opts: [
+      "a. Người xuất khẩu hàng hoá",
+      "b. Người nhập khẩu hàng hoá",
+      "c. Ngân hàng thu",
+      "d. Ngân hàng chuyển"
+    ],
+    a: 1
+  },
+  {
+    id: 354,
+    q: "Theo UCP 600, 2007 ICC, một L/C yêu cầu hối phiếu ký phát đòi tiền người yêu cầu mở L/C:",
+    opts: [
+      "a. Yêu cầu này sẽ bị bỏ qua",
+      "b. Hối phiếu sẽ được coi như chứng từ phụ",
+      "c. UCP, ISBP cấm không được quy định như thế",
+      "d. Tín dụng sẽ không được phát hành có giá trị thanh toán bằng một hối phiếu như thế"
+    ],
+    a: 3
+  },
+  {
+    id: 355,
+    q: "Ai ký phát hối phiếu đòi tiền theo L/C:",
+    opts: [
+      "a. Người xuất khẩu",
+      "b. Ngân hàng thông báo",
+      "c. Người hưởng lợi L/C"
+    ],
+    a: 2
+  },
+  {
+    id: 356,
+    q: "Tên của người hưởng lợi ghi trên L/C là 'Barotex International Company, Ltd'. Tên của người hưởng lợi ghi trên những chứng từ nào dưới đây là khác biệt với L/C:",
+    opts: [
+      "Hoá đơn: 'Barotex Company, Ltd'",
+      "Bill of Lading: 'Barotex Int'L Company, Ltd'",
+      "C/O: 'Barotex Int'L Co, Limited'"
+    ],
+    a: 0
+  },
+  {
+    id: 357,
+    q: "Các chứng từ Delivery Order, Forwarder's Certificate of Receipt, Mate's Receipt sẽ được kiểm tra:",
+    opts: [
+      "a. Như các chứng từ vận tải quy định ở các điều 19-27 UCP 600, 2007 ICC",
+      "b. Như các chứng từ khác"
+    ],
+    a: 1
+  },
+  {
+    id: 358,
+    q: "Shipping documents gồm những chứng từ:",
+    opts: [
+      "a. Invoice, C/O, B/L",
+      "b. B/E, C/O, B/L"
+    ],
+    a: 0
+  },
+  {
+    id: 360,
+    q: "Theo UCP 600, 2007 ICC, ngôn ngữ của hối phiếu trong thanh toán bằng L/C là:",
+    opts: [
+      "a. Ngôn ngữ do người ký phát lựa chọn",
+      "b. Ngôn ngữ của L/C"
+    ],
+    a: 1
+  },
+  {
+    id: 361,
+    q: "Người hưởng lợi hối phiếu thương mại là:",
+    opts: [
+      "a. Người xuất khẩu hàng hoá",
+      "b. Người nhập khẩu hàng hoá",
+      "c. Một người thứ ba do người XK chuyển nhượng",
+      "d. Cả a và c"
+    ],
+    a: 3
+  },
+  {
+    id: 362,
+    q: "Ngân hàng chấp nhận các chứng từ nhiều trang nếu như:",
+    opts: [
+      "a. Các trang được gắn kết tự nhiên với nhau",
+      "b. Các trang gắn kết tự nhiên với nhau và được đánh số liên tiếp",
+      "c. Các trang rời nhau và đánh số liên tiếp nhau",
+      "d. Trong chứng từ có dẫn chiếu đến chứng từ khác kèm theo"
+    ],
+    a: 1
+  },
+  {
+    id: 363,
+    q: "Một L/C yêu cầu 'Commercial Invoice in 4 copies', người hưởng lợi L/C phải xuất trình:",
+    opts: [
+      "a. 4 bản gốc hoá đơn",
+      "b. 1 bản gốc và 3 bản sao",
+      "c. 4 bản sao hoá đơn",
+      "d. Cả a và b"
+    ],
+    a: 3
+  },
+  {
+    id: 364,
+    q: "Giữa các chứng từ có những thông tin bổ sung trong ký mã hiệu khác nhau như cảnh báo hàng dễ vỡ, rách, không để lộn ngược có được coi là có sự sai biệt:",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 365,
+    q: "UCP 600, 2007 ICC quy định những chứng từ nào nhất thiết là phải ký, trừ khi L/C quy định ngược lại:",
+    opts: [
+      "Hoá đơn",
+      "Vận tải đơn",
+      "Giấy chứng nhận chất lượng"
+    ],
+    a: 1
+  },
+  {
+    id: 366,
+    q: "Ngay khi nhận được thông báo một L/C được chuyển bằng điện như là bản có giá trị thực hiện, Ngân hàng thông báo phát hiện bức điện thực ra không hoàn chỉnh:",
+    opts: [
+      "L/C bằng điện đó được coi là bản có giá trị thực hiện",
+      "L/C bằng điện đó chỉ có giá trị tham khảo",
+      "Ngân hàng thông báo gánh chịu rủi ro nếu nó không báo lại tình trạng đó cho Ngân hàng phát hành không chậm trễ"
+    ],
+    a: 2
+  },
+  {
+    id: 367,
+    q: "Ngay sau khi ngân hàng thông báo nhận được chỉ thị không rõ ràng về việc sửa đổi L/C:",
+    opts: [
+      "a. Người hưởng lợi phải chỉ thị cho người xin mở L/C liên hệ với ngân hàng phát hành để xác minh",
+      "b. Ngân hàng phát hành phải cung cấp thông tin cần thiết không chậm trễ",
+      "c. Ngân hàng thông báo phải yêu cầu ngân hàng phát hành xác minh không chậm trễ"
+    ],
+    a: 2
+  },
+  {
+    id: 368,
+    q: "Ngân hàng phải kiểm tra tất cả các chứng từ yêu cầu trong L/C:",
+    opts: [
+      "a. Để biết chắc rằng chúng có chân thực và phù hợp không",
+      "b. Để đảm bảo rằng tiêu chuẩn quốc tế về nghiệp vụ ngân hàng có được phản ánh trong các chứng từ hay không",
+      "c. Để đảm bảo rằng chúng thể hiện trên bề mặt tạo thành một xuất trình phù hợp"
+    ],
+    a: 2
+  },
+  {
+    id: 369,
+    q: "Ngân hàng chỉ định gửi các chứng từ đến Ngân hàng phát hành kèm theo bản công bố chúng hoàn toàn phù hợp với các điều kiện và điều khoản của L/C:",
+    opts: [
+      "ngân hàng này hành động với tư cách là đại lý của nó",
+      "Ngân hàng phát hành không cần kiểm tra lại các chứng từ",
+      "Ngân hàng phát hành không thể bất đồng với Ngân hàng chỉ định vì Ngân hàng phát hành có nhiệm vụ kiểm tra lại các chứng từ"
+    ],
+    a: 2
+  },
+  {
+    id: 370,
+    q: "Theo UCP 600, 2007 ICC, ai là người quyết định cuối cùng xem bộ chứng từ có phù hợp với các điều khoản và điều kiện của L/C hay không?",
+    opts: [
+      "Người xin mở L/C",
+      "Ngân hàng phát hành",
+      "Người xin mở L/C và Ngân hàng phát hành"
+    ],
+    a: 1
+  },
+{
+    id: 371,
+    q: "Người trả tiền hối phiếu thương mại trong phương thức thanh toán tín dụng chứng từ là:",
+    opts: [
+      "a. Người xuất khẩu hàng hoá",
+      "b. Người nhập khẩu hàng hoá",
+      "c. Ngân hàng phát hành L/C",
+      "d. Ngân hàng thông báo L/C"
+    ],
+    a: 2
+  },
+  {
+    id: 372,
+    q: "Nếu bộ chứng từ có 20 sai biệt được xuất trình đến Ngân hàng phát hành, ngân hàng phải gửi bản lưu ý sai biệt cho người xuất trình, chỉ ra:",
+    opts: [
+      "Một số sai biệt cơ bản bởi vì không cần phải chỉ rõ tất cả",
+      "Chi tiết về 20 sai biệt đã phát hiện"
+    ],
+    a: 1
+  },
+  {
+    id: 373,
+    q: "Ngân hàng thông báo có thể phải lãnh trách nhiệm do hậu quả gây ra bởi:",
+    opts: [
+      "a. Thất lạc chứng từ được gửi đi theo điều kiện của L/C",
+      "b. Bức điện gửi đi bị cắt xén",
+      "c. Dịch L/C sang ngôn ngữ của người hưởng lợi"
+    ],
+    a: 2
+  },
+  {
+    id: 374,
+    q: "Nếu tất cả tiền hoa hồng và phí do người hưởng lợi chịu mà Ngân hàng thông báo không thể thu được phí đó, vậy người có trách nhiệm cuối cùng trả phí đó là ai?",
+    opts: [
+      "Ngân hàng phát hành",
+      "Ngân hàng thông báo bởi vì lẽ ra nó phải thu trước khi thông báo L/C",
+      "Người xin mở L/C"
+    ],
+    a: 0
+  },
+  {
+    id: 375,
+    q: "Nếu L/C không yêu cầu ghi rõ ngày giao hàng thực tế, ngày giao hàng trong trường hợp vận chuyển bằng đường hàng không là:",
+    opts: [
+      "Ngày nhận hàng hoá",
+      "Ngày phát hành AWB",
+      "Ngày bay thực tế ghi trong ô 'chuyến bay/ngày' của AWB"
+    ],
+    a: 1
+  },
+  {
+    id: 376,
+    q: "Nếu L/C yêu cầu B/L được lập 'theo lệnh và ký hậu', thì ai là người ký hậu?",
+    opts: [
+      "a. Ngân hàng chiết khấu",
+      "b. Người gửi hàng",
+      "c. Công ty vận tải"
+    ],
+    a: 1
+  },
+  {
+    id: 377,
+    q: "Vận đơn sạch (clean B/L) nghĩa là gì?",
+    opts: [
+      "Là một vận đơn không có bất cứ sự sửa lỗi (correction) nào",
+      "Là một vận đơn phù hợp với các điều kiện của L/C về mọi phương diện",
+      "Là một vận đơn không có bất cứ sự ghi chú nào về khuyết tật của bao bì/hàng hoá"
+    ],
+    a: 2
+  },
+  {
+    id: 378,
+    q: "Nếu L/C yêu cầu 'Clean Bill of lading', ngân hàng có thể từ chối không nhận những B/L nào:",
+    opts: [
+      "a. B/L ghi 'Bao bì hàng hoá bị rách'",
+      "b. 'Shipped on board' B/L",
+      "c. 'Clean shipped on board' B/L",
+      "d. Bao bì dùng lại"
+    ],
+    a: 0
+  },
+  {
+    id: 379,
+    q: "L/C có yêu cầu một vận đơn đường biển, nhưng lại xuất trình một vận đơn theo hợp đồng thuê tàu thì có được chấp nhận không?",
+    opts: ["Có", "Không"],
+    a: 1
+  },
+  {
+    id: 380,
+    q: "Khi ta nhận được hối phiếu đòi tiền của thương nhân ở nước Pháp, trên hối phiếu đó ghi không in tiêu đề 'Hối phiếu', người trả tiền có quyền từ chối thanh toán hay không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 381,
+    q: "Nếu phải ghi chú 'đã bốc hàng lên tàu' trên B/L 'nhận hàng để chở' thì người ký B/L phải ghi:",
+    opts: [
+      "a. Ngày hàng hoá đã được bốc lên tàu",
+      "b. Ngày hàng đã được bốc lên tàu đích danh và phải được xác thực",
+      "c. Ngày hàng hoá đã được bốc lên tàu, được xác thực bởi tên của bên ghi chú"
+    ],
+    a: 2
+  },
+  {
+    id: 382,
+    q: "L/C cấm chuyển tải. Một vận đơn côngtenơ cho toàn bộ chuyến đi và được xuất trình với điều khoản 'Người chuyên chở chỉ bảo lưu quyền chuyển tải' có được chấp nhận không?",
+    opts: ["Có", "Không"],
+    a: 0
+  },
+  {
+    id: 383,
+    q: "Vận đơn có chức năng:",
+    opts: [
+      "Là bằng chứng về nghĩa vụ của người gửi hàng đối với công ty vận tải",
+      "Là bằng chứng thanh toán cước phí",
+      "Là bằng chứng của hợp đồng chuyên chở"
+    ],
+    a: 2
+  },
+  {
+    id: 384,
+    q: "Chứng từ nào trong số các chứng từ sau là giấy chứng nhận 'quyền sở hữu đối với hàng hoá'?",
+    opts: ["AWB", "Vận đơn đường biển", "RWB"],
+    a: 1
+  },
+  {
+    id: 385,
+    q: "L/C yêu cầu xuất trình hợp đồng thuê tàu:",
+    opts: [
+      "Ngân hàng thông báo phải kiểm tra hợp đồng",
+      "Ngân hàng thông báo phải trả lại cho người hưởng lợi",
+      "Ngân hàng thông báo sẽ chuyển nó cho Ngân hàng phát hành mà không cần kiểm tra hay chịu trách nhiệm gì"
+    ],
+    a: 2
+  },
+  {
+    id: 386,
+    q: "Một L/C quy định cảng bốc hàng là 'Any European Port'. Trên Vận đơn hợp đồng thuê tàu phải ghi cảng bốc hàng nào:",
+    opts: [
+      "Bất cứ cảng bốc nào ở Châu Âu",
+      "Một cảng nào đó chủ yếu ở Châu Âu",
+      "Một cảng đã bốc hàng thực tế trong bất cứ cảng nào ở Châu Âu"
+    ],
+    a: 2
+  },
+  {
+    id: 387,
+    q: "Chứng từ vận tải đa phương thức là chứng từ:",
+    opts: [
+      "Dùng cho việc vận chuyển có sự tham gia của ít nhất hai con tàu khác nhau",
+      "Ghi nhận rằng chuyển tải đã được thực hiện",
+      "Dùng cho việc vận chuyển liên quan đến ít nhất hai phương thức vận chuyển khác nhau"
+    ],
+    a: 2
+  },
+  {
+    id: 388,
+    q: "L/C yêu cầu một bộ AWB đầy đủ. AWB số 3 dành cho người gửi hàng có được chấp nhận không?",
+    opts: ["a. Có", "b. Không"],
+    a: 0
+  },
+  {
+    id: 389,
+    q: "Một L/C yêu cầu xuất trình một chứng từ bảo hiểm. Chứng từ nào trong số các chứng từ sau không được chấp nhận?",
+    opts: [
+      "Giấy chứng nhận bảo hiểm",
+      "Giấy bảo hiểm tạm thời",
+      "Bảo hiểm đơn"
+    ],
+    a: 1
+  },
+  {
+    id: 390,
+    q: "Theo UCP 600, 2007 ICC, thư tín dụng yêu cầu 'Bảo hiểm mọi rủi ro', việc xuất trình một chứng từ bảo hiểm có ghi là loại trừ một số rủi ro thì:",
+    opts: ["Vẫn được chấp nhận", "Không được chấp nhận"],
+    a: 0
+  },
+  {
+    id: 391,
+    q: "Nếu L/C yêu cầu xuất trình 'Commercial Invoice', Ngân hàng có thể từ chối:",
+    opts: [
+      "a. Invoice",
+      "b. Consular Invoice",
+      "c. Tax invoice",
+      "d. Proforma Invoice"
+    ],
+    a: 3
+  },
+  {
+    id: 392,
+    q: "Khi nào dung sai +/- 5% được áp dụng?",
+    opts: [
+      "a. Khi số lượng được thể hiện bằng kilôgam hoặc mét",
+      "b. Khi số lượng được thể hiện bằng đơn vị chiếc"
+    ],
+    a: 0
+  },
+  {
+    id: 393,
+    q: "Nếu ngày hết hiệu lực của L/C rơi vào ngày lễ:",
+    opts: [
+      "a. Ngày hết hạn hiệu lực là ngày làm việc ngay trước ngày lễ",
+      "b. Ngày hết hạn hiệu lực là ngày làm việc đầu tiên ngay sau đó",
+      "c. Ngày hết hạn hiệu lực được kéo dài một thời gian đúng bằng kỳ nghỉ"
+    ],
+    a: 1
+  },
+  {
+    id: 394,
+    q: "Ngân hàng từ chối tiếp nhận Giấy chứng nhận xuất xứ vì không ghi ngày tháng xác nhận nguồn gốc xuất xứ của hàng hoá là:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 0
+  },
+  {
+    id: 395,
+    q: "Nếu L/C yêu cầu C/O do Người xuất khẩu cấp, Ngân hàng có thể từ chối tiếp nhận C/O vì do Phòng thương mại ở nước xuất khẩu cấp là:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 396,
+    q: "Ngân hàng phát hành đã từ chối nhận chứng từ vì chứng từ điện tử xuất trình không đảm bảo được tính chân thật bề ngoài của nó là:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 397,
+    q: "Ngân hàng thu không giao chứng từ cho người nhập khẩu vì người nhập khẩu chấp nhận thanh toán hối phiếu trả chậm không đầy đủ về hình thức và không đúng về nội dung là:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 398,
+    q: "Ngay cả khi UCP được dẫn chiếu áp dụng, các ngân hàng có thể không áp dụng một số điều khoản nào đó đối với từng loại L/C riêng biệt:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 399,
+    q: "Theo UCP 600, Ngân hàng phát hành L/C có quyền từ chối các chứng từ như hối phiếu, chứng từ bảo hiểm đã không ghi ngày tháng ký phát chứng từ:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 400,
+    q: "Theo UCP 600, Ngân hàng phát hành L/C có quyền từ chối hoá đơn thương mại đã không được ký, cho dù L/C không yêu cầu:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 401,
+    q: "Theo UCP 600, Ngân hàng không cần kiểm tra cách tính toán chi tiết trong chứng từ mà chỉ cần kiểm tra tổng giá trị của chứng từ so với yêu cầu của L/C là:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 402,
+    q: "Theo UCP 600, người hưởng lợi L/C xác nhận có thể gửi thẳng chứng từ tới Ngân hàng phát hành để yêu cầu thanh toán:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 403,
+    q: "Theo UCP 600, Ngân hàng từ chối không tiếp nhận Bill of Lading ghi 'Duplicate', 'Triplicate' với lý do là thiếu chữ 'Original' là:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 404,
+    q: "Theo UCP 600, một vận đơn theo hợp đồng thuê tàu do đại lý của chủ tàu ký vẫn phải ghi rõ tên của chủ tàu:",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 405,
+    q: "Theo UCP 600, 2007 ICC, chuyển tải có nghĩa là dỡ hàng xuống từ phương tiện vận tải này và bốc hàng lên một phương tiện vận tải khác trong một hành trình vận chuyển.",
+    opts: ["Đúng", "Sai"],
+    a: 0
+  },
+  {
+    id: 406,
+    q: "Theo UCP 600, với một chứng từ vận tải ghi tên người gửi hàng không phải là người hưởng lợi của L/C, ngân hàng có quyền từ chối thanh toán là:",
+    opts: ["Đúng", "Sai"],
+    a: 1
+  },
+  {
+    id: 407,
+    q: "'Cước phí có thể được trả trước' tạo thành bằng chứng rằng cước phí đã được thanh toán:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 1
+  },
+  {
+    id: 408,
+    q: "Một chứng từ bảo hiểm ghi ngày phát hành muộn hơn ngày ký phát B/L vẫn được chấp nhận là:",
+    opts: ["a. Đúng", "b. Sai"],
+    a: 1
+  },
+  {
+    id: 409,
+    q: "Hai khoản tín dụng cùng giá trị 1 triệu USD nhưng quá trình cấp phát và thu hồi khác nhau: Khoản vay A: Cấp một lần, 4 tháng sau trả 200.000 USD, 3 tháng sau trả 400.000 USD và 3 tháng sau trả nốt. Khoản vay B: Cấp một lần, 4 tháng sau trả 400.000 USD, 3 tháng sau trả 300.000 USD và 3 tháng sau trả nốt. Nếu là người đi vay, bạn chọn khoản nào?",
+    opts: ["Khoản A", "Hai khoản là như nhau", "Khoản B", "Chưa thể kết luận"],
+    a: 0
+  },
+  {
+    id: 412,
+    q: "Ngân hàng tài trợ cho người nhập khẩu một khoản vay 1 triệu USD, thời hạn vay 1 năm, lãi suất là 6%/năm, ngân hàng tính lãi 3 tháng một lần. Hỏi tiền lãi thực tế mà doanh nghiệp phải trả là:",
+    opts: [
+      "a. 60.000 USD",
+      "b. 60.900 USD",
+      "c. 61.364 USD",
+      "d. 61.678 USD"
+    ],
+    a: 2
+  },
+  {
+    id: 416,
+    q: "Doanh nghiệp A sau khi giao hàng và lập bộ chứng từ theo L/C, gửi đến Vietcombank để chiết khấu. Giá trị bộ chứng từ gốc là 80.000 USD. Vietcombank đề nghị thương lượng thanh toán với giá 78.000 USD. Tỷ lệ thương lượng thanh toán là:",
+    opts: ["a. 2,5%", "b. 8,75%", "c. 97,5%", "d. 91,25%"],
+    a: 2
+  }
+];
+
+let quizList = [];
+let userAnswers = {};
+let currentIndex = 0;
+let instantCheck = true;
+
+document.getElementById('total-count').textContent = allQuestions.length;
+
+function shuffle(arr) {
+  let a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz(customList = null) {
+  const mode = document.querySelector('input[name="orderMode"]:checked').value;
+  instantCheck = document.getElementById('instantCheck').checked;
+  userAnswers = {};
+  currentIndex = 0;
+
+  let base = customList ? [...customList] : [...allQuestions];
+  quizList = (mode === 'shuffle' && !customList) ? shuffle(base) : base;
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'grid';
+
+  renderGrid();
+  renderQuestion();
+}
+
+function renderGrid() {
+  const grid = document.getElementById('q-grid');
+  grid.innerHTML = '';
+  quizList.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'q-dot';
+    btn.textContent = idx + 1;
+    btn.id = `dot-${idx}`;
+    btn.onclick = () => { currentIndex = idx; renderQuestion(); };
+    grid.appendChild(btn);
+  });
+  updateGridStatus();
+}
+
+function updateGridStatus() {
+  let answeredCount = 0;
+  quizList.forEach((item, idx) => {
+    const dot = document.getElementById(`dot-${idx}`);
+    dot.className = 'q-dot';
+    if (idx === currentIndex) dot.classList.add('active');
+    if (userAnswers[idx] !== undefined) {
+      answeredCount++;
+      if (instantCheck) {
+        dot.classList.add(userAnswers[idx] === item.a ? 'correct' : 'wrong');
+      } else {
+        dot.classList.add('answered');
+      }
+    }
+  });
+  document.getElementById('progress-text').textContent = `${answeredCount}/${quizList.length}`;
+}
+
+function renderQuestion() {
+  const item = quizList[currentIndex];
+  document.getElementById('q-index').textContent = `Câu ${currentIndex + 1} / ${quizList.length}`;
+  document.getElementById('q-original-id').textContent = `Câu gốc #${item.id}`;
+  document.getElementById('q-text').textContent = item.q;
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+
+  const chosen = userAnswers[currentIndex];
+
+  item.opts.forEach((optText, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = optText;
+
+    if (chosen !== undefined) {
+      if (instantCheck) {
+        btn.disabled = true;
+        if (i === item.a) btn.classList.add('correct');
+        else if (i === chosen) btn.classList.add('wrong');
+      } else if (i === chosen) {
+        btn.classList.add('selected');
+      }
+    }
+
+    btn.onclick = () => {
+      userAnswers[currentIndex] = i;
+      renderQuestion();
+      updateGridStatus();
+    };
+    container.appendChild(btn);
+  });
+
+  document.getElementById('btn-prev').disabled = currentIndex === 0;
+  document.getElementById('btn-next').textContent = currentIndex === quizList.length - 1 ? 'Nộp bài' : 'Câu tiếp →';
+  updateGridStatus();
+}
+
+function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+function nextQuestion() {
+  if (currentIndex < quizList.length - 1) { currentIndex++; renderQuestion(); }
+  else finishQuiz();
+}
+
+function finishQuiz() {
+  let correct = 0, wrong = 0, skip = 0;
+  quizList.forEach((item, idx) => {
+    if (userAnswers[idx] === undefined) skip++;
+    else if (userAnswers[idx] === item.a) correct++;
+    else wrong++;
+  });
+
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('final-score').textContent = `${correct}/${quizList.length}`;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent = wrong;
+  document.getElementById('stat-skip').textContent = skip;
+  document.getElementById('btn-retry-wrong').style.display = (wrong + skip) > 0 ? 'inline-block' : 'none';
+}
+
+function retryWrong() {
+  const wrongList = quizList.filter((item, idx) => userAnswers[idx] !== item.a);
+  if (wrongList.length > 0) startQuiz(wrongList);
+}
+
+function backToMenu() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+}
+</script>
+</body>
+</html>
